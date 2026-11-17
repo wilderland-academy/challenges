@@ -1,5 +1,3 @@
-# Wilderland Challenges
+# Moved
 
-The public challenge map for Wilderland Academy students: every life skills challenge, browsable at school and at home.
-
-This site contains no student names, photos or progress data.
+This site now lives at https://explore.wilderland.academy/challenges/ (repo: wilderland-academy/explore). This repo only redirects old links.
