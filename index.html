@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-wlp="student">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wilderland Life Skills Challenges: a preview for families</title>
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://challenges.wilderland.academy/">
 <meta name="description" content="Every Wilderland Academy life skills challenge. Pick yours, practice, and show your guide.">
 <meta name="theme-color" content="#015640">
@@ -14,11 +13,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23015640'/%3E%3Cpath d='M3 24 10 11 17 24Z' fill='%23fff'/%3E%3Cpath d='M10 24 16 14 22 24Z' fill='%2300B451'/%3E%3Cpath d='M15 24 22 10 29 24Z' fill='%23D5F367'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/wl.css">
 <link rel="stylesheet" href="/preview/preview.css">
+<script src="/preview/sample.js"></script>
+<script src="/preview/preview.js"></script>
+<meta name="robots" content="noindex">
 </head>
 <body data-site="students">
 <div class="wlbar wlp-bar"><div class="wlbar-in">
-  <a class="wlbar-home" href="/" aria-label="Life Skills Challenges, preview home"><svg viewBox="0 0 26 14" width="44" height="22" aria-hidden="true"><path d="M0 14 7 1 14 14Z" fill="#fff"/><path d="M7 14 13 4 19 14Z" fill="#00B451"/><path d="M12 14 19 0 26 14Z" fill="#D5F367"/></svg><span class="wlbar-site">Students</span></a>
-  <span class="wlp-tag">Preview for families</span>
+  <a class="wlbar-home" href="/" aria-label="Wilderland preview home"><svg viewBox="0 0 26 14" width="44" height="22" aria-hidden="true"><path d="M0 14 7 1 14 14Z" fill="#fff"/><path d="M7 14 13 4 19 14Z" fill="#00B451"/><path d="M12 14 19 0 26 14Z" fill="#D5F367"/></svg></a>
+  <span class="wlp-tag">Preview</span>
+  <nav class="wlbar-sites wlp-tabs" aria-label="Preview">
+    <a href="/" data-wlp-tab="student">Student view</a>
+    <a href="/parents/lifeskills/" data-wlp-tab="children">My Children</a>
+    <a href="/parents/challenges/" data-wlp-tab="lifeskills">Life Skills</a>
+    <a href="/parents/ai/" data-wlp-tab="fox">Mr. Fox</a>
+  </nav>
   <a class="wlp-out" href="https://wilderland.academy/" target="_blank" rel="noopener">wilderland.academy<span aria-hidden="true"> ↗</span></a>
 </div></div>
 <aside class="wlp-note" id="wl-preview" aria-label="About this preview"></aside>
@@ -200,6 +208,7 @@
     </div>
     <div class="foot-links">
       <a href="https://wilderland.academy/">wilderland.academy</a>
+      <a href="/parents/passoff/">Parent guide to home pass-offs</a>
       <span>Icons from <a href="https://lucide.dev" rel="noopener">Lucide</a> (ISC license). Type is <a href="https://uncut.wtf/sans-serif/uncut-sans/" rel="noopener">Uncut Sans</a> by Kasper Nordkvist (<a href="/challenges/fonts/OFL.txt">SIL Open Font License</a>).</span>
     </div>
   </div>
@@ -228,7 +237,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="/preview/preview.js"></script>
 <script src="/challenges/data.js"></script>
 <script src="/challenges/ai.js"></script>
 <script src="/challenges/app.js"></script>
