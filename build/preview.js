@@ -34,10 +34,9 @@
   function note() {
     var box = document.getElementById("wl-preview"); if (!box) return;
     var first = function (sid) { return P.kids[sid].name.split(" ")[0]; };
-    box.innerHTML = MODE === "family"
-      ? '<div class="wlp-in"><p><b>This is what Wilderland parents see</b> when they sign in. The Alder family is made up: ' +
-        first("ivy") + " in kindergarten, " + first("juniper") + " in 3rd grade and " + first("rowan") + ' in 7th<span class="wlp-long">, with made-up guides, Labs and Coaching Sessions, so you can picture following your own child’s progress</span>.</p></div>'
-      : '<div class="wlp-in"><p><b>From the Wilderland Parents site,</b> as families see it once they join.</p></div>';
+    // The same note on every page.
+    box.innerHTML = '<div class="wlp-in"><p><b>This is what Wilderland parents see</b> when they sign in. The Alder family is made up: ' +
+      first("ivy") + " in kindergarten, " + first("juniper") + " in 3rd grade and " + first("rowan") + ' in 7th<span class="wlp-long">, with made-up guides, Labs and Coaching Sessions, so you can picture following your own child’s progress</span>.</p></div>';
   }
   function tabs() {
     var path = location.pathname, cur = /^\/parents\/lifeskills\//.test(path) ? (/^#schedule/.test(location.hash) ? "lifeskills" : "children")

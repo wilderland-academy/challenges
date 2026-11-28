@@ -2,7 +2,8 @@
 .wlp-bar .wlbar-in{justify-content:flex-start}
 .wlp-bar .wlbar-home{text-decoration:none}
 .wlp-bar .wlbar-site{border-right:0}
-.wlp-tag{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:999px;background:#D5F367;color:#121213;font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+/* "Preview" is a label, not a tab: outlined, small caps, square corners, so it can't be mistaken for the selected tab. */
+.wlp-tag{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:4px;border:1px dashed rgba(213,243,103,.7);background:transparent;color:#D5F367;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .wlp-out{margin-left:auto;color:#fff;text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;padding:8px 0}
 .wlp-out:hover{color:#D5F367}
 .wlp-out:focus-visible,.wlp-bar .wlbar-home:focus-visible{outline:2px solid #D5F367;outline-offset:2px;border-radius:6px}
@@ -16,7 +17,7 @@
 .wlp-sample{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 9px;border-radius:999px;background:#FEF2CD;color:#6b3a07;font-size:13px;font-weight:600;letter-spacing:.02em}
 .wlp-fox .sheet-sec p,.wlp-fox li{line-height:1.5}
 .wlp-list{margin:4px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-@media (max-width:560px){.wlp-out{display:none}.wlp-tag{font-size:12px}.wlp-in{font-size:14px;padding-top:10px;padding-bottom:10px;gap:8px}.wlp-in p{flex-basis:100%}.wlp-long{display:none}.wlp-pick span{flex-basis:100%;font-size:13px}.wlp-pick .chip{min-height:36px;padding:4px 14px;font-size:15px}}
+@media (max-width:560px){.wlp-out{display:none}.wlp-in{font-size:14px;padding-top:10px;padding-bottom:10px;gap:8px}.wlp-in p{flex-basis:100%}.wlp-long{display:none}.wlp-pick span{flex-basis:100%;font-size:13px}.wlp-pick .chip{min-height:36px;padding:4px 14px;font-size:15px}}
 .wlp-tabs{margin-left:10px}
 .wlp-acct,.acct.wlp-acct{display:none!important}
 .wlp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#015640;color:#fff;padding:12px 18px;border-radius:12px;font:600 15px/1.4 'Uncut Sans',system-ui,sans-serif;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
