@@ -27,4 +27,5 @@ html[data-wlp="family"] .panel.launch{display:none}
 /* Explore folds its tabs into a phone menu (wlnav.js), which the preview doesn't load: keep the preview's tabs, scrolling sideways. */
 .wlbar.wlp-bar .wlp-tabs{display:flex!important;visibility:visible!important;position:static!important;flex:1 1 auto;min-width:0;overflow-x:auto}
 @media (max-width:700px){.wlbar.wlp-bar .wlbar-in{padding:0 10px;gap:6px}.wlbar.wlp-bar .wlp-tabs a{font-size:14px;padding:0 8px;min-height:32px}.wlp-bar .wlbar-home svg{height:18px;width:auto}}
-@media (max-width:560px){html[data-wlp="family"] .wlp-pick{display:none}}
+/* Parents › Life Skills › Challenges: the "what your children are working toward" summary repeats each child's page, so it's left out. The map's tags stay. */
+html[data-wlp] #family{display:none!important}

@@ -4,11 +4,12 @@
 //
 // Explore (explore.wilderland.academy) needs a sign-in. This preview is the same pages, from the same files, with
 // everything that needs an account swapped out: no sign-in, no Firebase, no Mr. Fox chat, no staff lists.
-//   /                        the student Challenges page, with a made-up student (build/preview.js)
+//   /                        goes to My Children (old challenge links, #c=<challenge id>, go to the Challenges map)
 //   /parents/lifeskills/     the Parents site's My Children page and Labs schedule (#schedule), the real code
 //                            (lifeskills/app.js) running against build/fakebase.js and a made-up family (build/sample.js)
 //   /parents/challenges/     the Parents site's Challenges map, with that family's children tagged
-//   /parents/passoff/, /parents/ai/   Passing off at home and Mr. Fox for families (plain pages)
+//   /parents/passoff/        Passing off at home (a plain page)
+// Parents only: there is no student view, and nothing about the student AI coach.
 // Run nightly by .github/workflows/rebuild.yml. If explore changes in a way this script doesn't recognise, it stops
 // with an error instead of publishing a broken or leaky page.
 import fs from "node:fs";
@@ -26,6 +27,8 @@ const fail = m => { console.error("build: " + m); process.exit(1); };
 const warn = m => console.warn("build: warning: " + m);
 const write = (rel, text) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); OUTPUTS.add(rel.split("/")[0]); };
 const OUTPUTS = new Set();
+// Start clean, so a page explore dropped (or the preview stopped showing) doesn't linger.
+for (const d of ["parents", "lifeskills", "preview", "books", "challenges"]) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
 // ---------- Liquid: only what explore uses (if / elsif / else / unless on include.site == "x", and {{ include.x }}) ----------
 function liquid(src, vars) {
@@ -82,16 +85,8 @@ function previewScript(js, what) {
   return js;
 }
 
-// ---------- 1. The student Challenges page ----------
-let html = previewPage(liquid(read("_includes/challenges.html"), { site: "students" }), "student", "Challenges (students)");
-const should = (from, to, label) => { if (!html.includes(from)) { warn("wording changed, check: " + label); return; } html = html.split(from).join(to); };
-html = html.replace("<title>Wilderland Challenges</title>", '<title>Wilderland Life Skills Challenges: a preview for families</title>\n<link rel="canonical" href="https://challenges.wilderland.academy/">');
-should("Your plan is saved to your account, so it follows you to any device.", "In this preview, your plan is saved in this browser only.", "the plan note");
-should("Your plan is saved to your account. The plan link", "In this preview, your plan is saved in this browser only. The plan link", "the plan sheet note");
-write("index.html", html);
-
 // ---------- 2. The Parents Challenges map, with the made-up family's children tagged ----------
-html = previewPage(liquid(read("_includes/challenges.html"), { site: "parents" }), "family", "Challenges (parents)");
+let html = previewPage(liquid(read("_includes/challenges.html"), { site: "parents" }), "family", "Challenges (parents)");
 html = html.replace("<title>Wilderland Challenges</title>", "<title>Life Skills · Wilderland parents (preview)</title>");
 write("parents/challenges/index.html", html);
 
@@ -107,13 +102,17 @@ write("lifeskills/styles.css", read("lifeskills/styles.css"));
 write("lifeskills/subnav.js", read("lifeskills/subnav.js"));
 
 // ---------- 4. Plain Parents pages ----------
-for (const p of ["parents/passoff/index.html", "parents/passoff/log.html", "parents/ai/index.html"]) write(p, previewPage(read(p), "page", p));
+// Passing off at home, without its "Using AI at home" section (the preview leaves out the student AI coach).
+html = read("parents/passoff/index.html");
+html = html.replace(/\s*<a href="#ai">[^<]*<\/a>/, "").replace(/\s*<section class="doc-sec" id="ai"[\s\S]*?<\/section>/, "");
+write("parents/passoff/index.html", previewPage(html, "page", "parents/passoff/index.html"));
+write("parents/passoff/log.html", previewPage(read("parents/passoff/log.html"), "page", "parents/passoff/log.html"));
 write("parents/parents.css", read("parents/parents.css"));
 // Fonts the Parents pages load from the Books site.
 for (const m of read("parents/parents.css").matchAll(/url\((\/books\/f\/[a-z0-9-]+\.woff2)\)/g)) fs.mkdirSync(path.join(OUT, "books/f"), { recursive: true }), fs.copyFileSync(path.join(SRC, m[1]), path.join(OUT, m[1])), OUTPUTS.add("books");
 
 // ---------- 5. The Challenges page's own files ----------
-const ASSETS = ["styles.css", "data.js", "ai.js", "app.js", "modal.js", "progress.js", "icons.svg", "LUCIDE-LICENSE.txt", "fonts", "img", "voice"];
+const ASSETS = ["styles.css", "data.js", "ai.js", "app.js", "modal.js", "icons.svg", "LUCIDE-LICENSE.txt", "fonts", "img", "voice"];
 fs.rmSync(path.join(OUT, "challenges"), { recursive: true, force: true });
 for (const a of ASSETS) {
   const from = path.join(SRC, "challenges", a);
@@ -137,8 +136,11 @@ const hop = (to, title) => `<!doctype html>
 </head><body style="font-family:system-ui;padding:40px"><p><a href="/">Wilderland Life Skills Challenges</a></p></body></html>
 `;
 write("voice.html", hop('"/challenges/voice.html"', "Voice feelings practice"));
-write("challenges/index.html", hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
-write("404.html", hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
+// Home is My Children. Old links to a challenge (#c=EN-03.2) or a shared plan (#plan=) open the Challenges map.
+const HOME = '(/^#(c=[A-Za-z]{2}-|plan=)/.test(location.hash) ? "/parents/challenges/" : "/parents/lifeskills/") + location.hash';
+write("index.html", hop(HOME, "Wilderland Life Skills: a preview for families"));
+write("challenges/index.html", hop(HOME, "Wilderland Life Skills Challenges"));
+write("404.html", hop(HOME, "Wilderland Life Skills Challenges"));
 write("parents.html", hop('"/parents/passoff/" + location.hash', "Passing off at home"));
 write("log.html", hop('"/parents/passoff/log.html"', "Home pass-off log"));
 
@@ -150,6 +152,7 @@ for (const f of shipped) {
   const t = fs.readFileSync(f, "utf8"), rel = path.relative(OUT, f);
   const mails = (t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g) || []).filter(x => !/@example\.invalid$/.test(x) && !/^[^@]*@\d+x\./.test(x));
   if (mails.length) fail(rel + " contains an email address");
+  if (/\.html$/.test(f) && /Mr\.? Fox|🦊/.test(t)) fail(rel + " mentions Mr. Fox");
   if (/AIza[0-9A-Za-z_-]{20,}|firebaseapp\.com|firebasestorage\.app|workers\.dev|gstatic\.com\/firebasejs/.test(t)) fail(rel + " mentions Firebase or the relay");
 }
 console.log("Built the preview: " + shipped.length + " files checked, nothing private found.");
