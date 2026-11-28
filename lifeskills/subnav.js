@@ -17,7 +17,7 @@
     parents: [
       ["challenges", "Challenges", "/parents/challenges/"],
       ["schedule", "Labs schedule", "/parents/lifeskills/#schedule"],
-      ["athome", "Passing off at home", "/parents/passoff/"]
+      ["athome", "At home", "/parents/passoff/"]
     ]
   };
   window.WLSubnav = L;

@@ -97,6 +97,7 @@ write("parents/challenges/index.html", html);
 html = read("parents/lifeskills/index.html");
 html = html.replace(/<script>\/\* The tracker's account menu[^<]*<\/script>/, '<div class="acct wlp-acct" id="acct" hidden></div>');
 if (!html.includes('id="acct"')) fail("My Child: couldn't find the account menu");
+html = html.replace('<a href="/parents/passoff/">Passing off at home</a>', '<a href="/parents/passoff/">At home</a>');
 html = previewPage(html, "family", "My Child");
 if (!html.includes('src="/lifeskills/app.js"')) fail("My Child no longer loads /lifeskills/app.js");
 write("parents/lifeskills/index.html", html);
@@ -107,12 +108,25 @@ if (!tracker.includes(GN)) fail("lifeskills/app.js: guide names are worked out d
 tracker = tracker.split(GN).join("(window.WLPreviewGuide ? window.WLPreviewGuide(g) : " + GN + ")");
 write("lifeskills/app.js", tracker);
 write("lifeskills/styles.css", read("lifeskills/styles.css"));
-write("lifeskills/subnav.js", read("lifeskills/subnav.js"));
+// The Life Skills menu says "At home" in the preview (the page is about supporting challenges at home, not only passing them off).
+const subnav = read("lifeskills/subnav.js").replace('"Passing off at home", "/parents/passoff/"', '"At home", "/parents/passoff/"');
+if (!subnav.includes('"At home", "/parents/passoff/"')) fail("lifeskills/subnav.js: couldn't rename Passing off at home");
+write("lifeskills/subnav.js", subnav);
 
 // ---------- 4. Plain Parents pages ----------
 // Passing off at home, without its "Using AI at home" section (the preview leaves out the student AI coach).
+// In the preview it's "At home": helping your child work through challenges at home (build/athome.html), then the
+// pass-off guide as it is.
 html = read("parents/passoff/index.html");
 html = html.replace(/\s*<a href="#ai">[^<]*<\/a>/, "").replace(/\s*<section class="doc-sec" id="ai"[\s\S]*?<\/section>/, "");
+const athome = (re, to, label) => { const before = html; html = html.replace(re, to); if (html === before) fail("At home: couldn't find " + label); };
+athome(/<title>[^<]*<\/title>/, "<title>At home · Wilderland Parents</title>", "the title");
+athome(/<meta name="description"[^>]*>/, '<meta name="description" content="How Wilderland parents help their child work through Life Skills challenges at home, and pass them off when they’re ready.">', "the description");
+athome(/<h1 id="page-title">[^<]*<\/h1>/, '<h1 id="page-title">Supporting your child at home</h1>', "the page heading");
+athome(/<p class="lede">[\s\S]*?<\/p>/, "<p class=\"lede\">Most of the work on a Life Skills challenge is practice, and a lot of that practice can happen at home. Here’s how to help your child work through a challenge, and how to pass it off with them when they’re ready, held to the same bar a guide would hold.</p>", "the lede");
+athome(/<a href="#coach">/, '<a href="#practice">Helping them practice</a>\n      <a href="#coach">', "the page menu");
+athome(/<a class="skip" href="#coach">/, '<a class="skip" href="#practice">', "the skip link");
+athome(/(\s*)<section class="doc-sec" id="coach"/, (m, sp) => "\n" + fs.readFileSync(path.join(HERE, "athome.html"), "utf8").replace(/\s+$/, "") + sp + '<section class="doc-sec" id="coach"', "the first section");
 write("parents/passoff/index.html", previewPage(html, "page", "parents/passoff/index.html"));
 write("parents/passoff/log.html", previewPage(read("parents/passoff/log.html"), "page", "parents/passoff/log.html"));
 write("parents/parents.css", read("parents/parents.css"));
