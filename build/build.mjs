@@ -60,7 +60,10 @@ function liquid(src, vars) {
 // ---------- the swaps every page gets ----------
 const BAR = fs.readFileSync(path.join(HERE, "bar.html"), "utf8").trim();
 const HEAD = '<link rel="stylesheet" href="/preview/preview.css">\n<script src="/preview/sample.js"></script>\n<script src="/preview/preview.js"></script>\n<meta name="robots" content="noindex">\n</head>';
+// Wording the preview uses for now: "Coaching Sessions", not "Summit Sessions".
+const words = t => t.replace(/Summit Session/g, "Coaching Session");
 function previewPage(html, mode, what) {
+  html = words(html);
   const fix = (from, to, label) => { const before = html; html = html.replace(from, to); if (html === before) fail(what + ": couldn't find " + label); };
   // The shared Explore bar: its script sends signed-out visitors to the sign-in page and lists staff.
   fix(/<div class="wlbar"[^>]*><\/div>\s*<script src="\/wlnav\.js"><\/script>/, () => BAR, "the Explore top bar");
@@ -77,7 +80,7 @@ function previewPage(html, mode, what) {
 // Scripts copied from explore that talk to Firebase: point them at the preview's stand-in, and take out the project's
 // keys and any email address (staff lists).
 function previewScript(js, what) {
-  js = js.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\/firebase-[a-z-]+\.js/g, "/preview/fakebase.js")
+  js = words(js).replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\/firebase-[a-z-]+\.js/g, "/preview/fakebase.js")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "preview")
     .replace(/"[a-z0-9-]+\.(firebaseapp\.com|firebasestorage\.app|appspot\.com)"/g, '"preview.invalid"')
     .replace(/[A-Za-z0-9._%+-]+@(?!example\.invalid)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, "redacted@example.invalid");
@@ -97,7 +100,12 @@ if (!html.includes('id="acct"')) fail("My Child: couldn't find the account menu"
 html = previewPage(html, "family", "My Child");
 if (!html.includes('src="/lifeskills/app.js"')) fail("My Child no longer loads /lifeskills/app.js");
 write("parents/lifeskills/index.html", html);
-write("lifeskills/app.js", previewScript(read("lifeskills/app.js"), "lifeskills/app.js"));
+// Guides show as "Ms. <name>" in the preview (sample.js, WLPreviewGuide).
+let tracker = previewScript(read("lifeskills/app.js"), "lifeskills/app.js");
+const GN = 'g.split("@")[0].replace(/^./, x => x.toUpperCase())';
+if (!tracker.includes(GN)) fail("lifeskills/app.js: guide names are worked out differently now");
+tracker = tracker.split(GN).join("(window.WLPreviewGuide ? window.WLPreviewGuide(g) : " + GN + ")");
+write("lifeskills/app.js", tracker);
 write("lifeskills/styles.css", read("lifeskills/styles.css"));
 write("lifeskills/subnav.js", read("lifeskills/subnav.js"));
 
@@ -137,7 +145,7 @@ const hop = (to, title) => `<!doctype html>
 `;
 write("voice.html", hop('"/challenges/voice.html"', "Voice feelings practice"));
 // Home is My Children. Old links to a challenge (#c=EN-03.2) or a shared plan (#plan=) open the Challenges map.
-const HOME = '(/^#(c=[A-Za-z]{2}-|plan=)/.test(location.hash) ? "/parents/challenges/" : "/parents/lifeskills/") + location.hash';
+const HOME = '(/^#(c=[A-Za-z]{2}-|plan=)/.test(location.hash) ? "/parents/challenges/" + location.hash : "/parents/lifeskills/" + (location.hash || "#c=juniper"))';
 write("index.html", hop(HOME, "Wilderland Life Skills: a preview for families"));
 write("challenges/index.html", hop(HOME, "Wilderland Life Skills Challenges"));
 write("404.html", hop(HOME, "Wilderland Life Skills Challenges"));
@@ -153,6 +161,7 @@ for (const f of shipped) {
   const mails = (t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g) || []).filter(x => !/@example\.invalid$/.test(x) && !/^[^@]*@\d+x\./.test(x));
   if (mails.length) fail(rel + " contains an email address");
   if (/\.html$/.test(f) && /Mr\.? Fox|🦊/.test(t)) fail(rel + " mentions Mr. Fox");
+  if (/Summit Session/.test(t)) fail(rel + " still says Summit Session");
   if (/AIza[0-9A-Za-z_-]{20,}|firebaseapp\.com|firebasestorage\.app|workers\.dev|gstatic\.com\/firebasejs/.test(t)) fail(rel + " mentions Firebase or the relay");
 }
 console.log("Built the preview: " + shipped.length + " files checked, nothing private found.");

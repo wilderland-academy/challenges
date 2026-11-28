@@ -36,7 +36,7 @@
     var first = function (sid) { return P.kids[sid].name.split(" ")[0]; };
     box.innerHTML = MODE === "family"
       ? '<div class="wlp-in"><p><b>This is what Wilderland parents see</b> when they sign in. The Alder family is made up: ' +
-        first("ivy") + " in kindergarten, " + first("juniper") + " in 3rd grade and " + first("rowan") + ' in 7th<span class="wlp-long">, with made-up guides, Labs and Summit Sessions, so you can picture following your own child’s progress</span>.</p></div>'
+        first("ivy") + " in kindergarten, " + first("juniper") + " in 3rd grade and " + first("rowan") + ' in 7th<span class="wlp-long">, with made-up guides, Labs and Coaching Sessions, so you can picture following your own child’s progress</span>.</p></div>'
       : '<div class="wlp-in"><p><b>From the Wilderland Parents site,</b> as families see it once they join.</p></div>';
   }
   function tabs() {
@@ -55,6 +55,15 @@
     e.preventDefault(); e.stopPropagation();
     toast("That page is part of Explore, which needs a Wilderland account.");
   }, true);
-  addEventListener("hashchange", tabs);
+  // My Children opens on Juniper (the app would open the first child alphabetically).
+  var DEFAULT_CHILD = "#c=juniper";
+  function defaultChild() {
+    if (location.pathname === "/parents/lifeskills/" && (!location.hash || location.hash === "#")) history.replaceState(null, "", location.pathname + location.search + DEFAULT_CHILD);
+  }
+  defaultChild();
+  addEventListener("hashchange", function () {
+    if (location.pathname === "/parents/lifeskills/" && (!location.hash || location.hash === "#")) { location.replace(DEFAULT_CHILD); return; }
+    tabs();
+  });
   document.addEventListener("DOMContentLoaded", function () { note(); tabs(); });
 })();
