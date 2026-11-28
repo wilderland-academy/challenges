@@ -17,3 +17,14 @@
 .wlp-fox .sheet-sec p,.wlp-fox li{line-height:1.5}
 .wlp-list{margin:4px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 @media (max-width:560px){.wlp-out{display:none}.wlp-tag{font-size:12px}.wlp-in{font-size:14px;padding-top:10px;padding-bottom:10px;gap:8px}.wlp-in p{flex-basis:100%}.wlp-long{display:none}.wlp-pick span{flex-basis:100%;font-size:13px}.wlp-pick .chip{min-height:36px;padding:4px 14px;font-size:15px}}
+.wlp-tabs{margin-left:10px}
+.wlp-acct,.acct.wlp-acct{display:none!important}
+.wlp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#015640;color:#fff;padding:12px 18px;border-radius:12px;font:600 15px/1.4 'Uncut Sans',system-ui,sans-serif;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.wlp-toast.show{opacity:1}
+@media (max-width:700px){.wlp-tag{display:none}.wlp-tabs{margin-left:4px}}
+/* The Explore launch note ("we just launched this, most students have a pass or two") doesn't fit a made-up family. */
+html[data-wlp="family"] .panel.launch{display:none}
+/* Explore folds its tabs into a phone menu (wlnav.js), which the preview doesn't load: keep the preview's tabs, scrolling sideways. */
+.wlbar.wlp-bar .wlp-tabs{display:flex!important;visibility:visible!important;position:static!important;flex:1 1 auto;min-width:0;overflow-x:auto}
+@media (max-width:700px){.wlbar.wlp-bar .wlbar-in{padding:0 10px;gap:6px}.wlbar.wlp-bar .wlp-tabs a{font-size:14px;padding:0 8px;min-height:32px}.wlp-bar .wlbar-home svg{height:18px;width:auto}}
+@media (max-width:560px){html[data-wlp="family"] .wlp-pick{display:none}}

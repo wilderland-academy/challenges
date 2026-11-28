@@ -1,10 +1,14 @@
-// Builds the public families' preview of the student Challenges page from the explore repo.
+// Builds the families' preview (challenges.wilderland.academy) from the explore repo.
 //
 //   node build/build.mjs <path to an explore checkout>
 //
-// Explore (explore.wilderland.academy) needs a school sign-in. This preview is the same student page, from the same
-// files, with everything that needs an account taken out: no sign-in, no Firebase, no Mr. Fox chat, no staff lists.
-// A made-up student (build/preview.js) stands in so families can see My progress, ranks and the Crew board.
+// Explore (explore.wilderland.academy) needs a sign-in. This preview is the same pages, from the same files, with
+// everything that needs an account swapped out: no sign-in, no Firebase, no Mr. Fox chat, no staff lists.
+//   /                        the student Challenges page, with a made-up student (build/preview.js)
+//   /parents/lifeskills/     the Parents site's My Children page and Labs schedule (#schedule), the real code
+//                            (lifeskills/app.js) running against build/fakebase.js and a made-up family (build/sample.js)
+//   /parents/challenges/     the Parents site's Challenges map, with that family's children tagged
+//   /parents/passoff/, /parents/ai/   Passing off at home and Mr. Fox for families (plain pages)
 // Run nightly by .github/workflows/rebuild.yml. If explore changes in a way this script doesn't recognise, it stops
 // with an error instead of publishing a broken or leaky page.
 import fs from "node:fs";
@@ -17,12 +21,13 @@ const SRC = path.resolve(process.argv[2] || "");
 if (!process.argv[2] || !fs.existsSync(path.join(SRC, "_includes/challenges.html"))) {
   console.error("Usage: node build/build.mjs <explore checkout>"); process.exit(1);
 }
-const read = p => fs.readFileSync(path.join(SRC, p), "utf8");
+const read = p => { const f = path.join(SRC, p); if (!fs.existsSync(f)) fail("missing " + p + " in explore"); return fs.readFileSync(f, "utf8"); };
 const fail = m => { console.error("build: " + m); process.exit(1); };
 const warn = m => console.warn("build: warning: " + m);
+const write = (rel, text) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); OUTPUTS.add(rel.split("/")[0]); };
+const OUTPUTS = new Set();
 
-// ---------- 1. Render the Jekyll include as the Students site ----------
-// Only the Liquid explore uses today: if / elsif / else / endif / unless / endunless on include.site == "x".
+// ---------- Liquid: only what explore uses (if / elsif / else / unless on include.site == "x", and {{ include.x }}) ----------
 function liquid(src, vars) {
   const tok = /\{%-?\s*(if|elsif|else|endif|unless|endunless)\b([^%]*?)-?%\}/g;
   const other = src.replace(tok, "").replace(/\{\{\s*include\.\w+\s*\}\}/g, "").match(/\{%|\{\{/);
@@ -33,13 +38,13 @@ function liquid(src, vars) {
     return String(vars[m[1]]) === m[2];
   };
   let out = "", last = 0, m;
-  const stack = [{ on: true, taken: true }];   // on: emit text; taken: a branch of this block already matched
+  const stack = [{ on: true, taken: true }];
   const live = () => stack.every(s => s.on);
   while ((m = tok.exec(src))) {
     if (live()) out += src.slice(last, m.index);
     last = tok.lastIndex;
     const [, tag, expr] = m, top = stack[stack.length - 1];
-    if (tag === "if" || tag === "unless") { const v = tag === "if" ? test(expr) : !test(expr); stack.push({ on: v, taken: v, kind: tag }); }
+    if (tag === "if" || tag === "unless") { const v = tag === "if" ? test(expr) : !test(expr); stack.push({ on: v, taken: v }); }
     else if (tag === "elsif") { const v = !top.taken && test(expr); top.on = v; top.taken = top.taken || v; }
     else if (tag === "else") { top.on = !top.taken; top.taken = true; }
     else { if (stack.length < 2) fail("unbalanced Liquid"); stack.pop(); }
@@ -48,60 +53,82 @@ function liquid(src, vars) {
   out += src.slice(last);
   return out.replace(/\{\{\s*include\.(\w+)\s*\}\}/g, (_, k) => vars[k]);
 }
-let html = liquid(read("_includes/challenges.html"), { site: "students" });
 
-// ---------- 2. Swap the account-only parts for the preview's own ----------
-// Required: if one of these isn't found, explore changed shape and a person should look before it ships.
-function must(from, to, what) {
-  const n = html.split(from).length - 1;
-  if (n === 0) fail("couldn't find " + what);
-  html = html.split(from).join(to);
-}
-// Nice to have: wording that only reads wrong in a preview. Warn, don't stop.
-function should(from, to, what) {
-  if (!html.includes(from)) { warn("wording changed, check: " + what); return; }
-  html = html.split(from).join(to);
-}
+// ---------- the swaps every page gets ----------
 const BAR = fs.readFileSync(path.join(HERE, "bar.html"), "utf8").trim();
-// The shared Explore bar: its script sends signed-out visitors to the Explore sign-in page and holds staff lists.
-html = html.replace(/<div class="wlbar"[^>]*><\/div><script src="\/wlnav\.js"><\/script>/, () => BAR);
-if (html.includes("wlnav.js")) fail("the Explore top bar is still in the page");
-must('<script type="module" src="/coach/coach.js"></script>', "", "the Mr. Fox script");
-html = html.replace(/<script type="module" src="\/auth\.js"[^>]*><\/script>/, "");
-if (html.includes("/auth.js")) fail("the sign-in script is still in the page");
-must('<script src="/challenges/data.js"></script>', '<script src="/preview/preview.js"></script>\n<script src="/challenges/data.js"></script>', "the data script");
-must('<link rel="stylesheet" href="/wl.css">', '<link rel="stylesheet" href="/wl.css">\n<link rel="stylesheet" href="/preview/preview.css">', "the shared stylesheet");
-must("<title>Wilderland Challenges</title>",
-  '<title>Wilderland Life Skills Challenges: a preview for families</title>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="https://challenges.wilderland.academy/">', "the page title");
-// Families can't open Explore's Parents pages without an account.
-html = html.replace(/\s*<a href="\/parents\/passoff\/">[^<]*<\/a>/g, "");
+const HEAD = '<link rel="stylesheet" href="/preview/preview.css">\n<script src="/preview/sample.js"></script>\n<script src="/preview/preview.js"></script>\n<meta name="robots" content="noindex">\n</head>';
+function previewPage(html, mode, what) {
+  const fix = (from, to, label) => { const before = html; html = html.replace(from, to); if (html === before) fail(what + ": couldn't find " + label); };
+  // The shared Explore bar: its script sends signed-out visitors to the sign-in page and lists staff.
+  fix(/<div class="wlbar"[^>]*><\/div>\s*<script src="\/wlnav\.js"><\/script>/, () => BAR, "the Explore top bar");
+  html = html.replace(/<script type="module" src="\/auth\.js"[^>]*><\/script>/g, "")
+    .replace(/<script type="module" src="\/coach\/coach\.js"><\/script>/g, "")
+    .replace(/<script[^>]*src="\/notify\.js"[^>]*><\/script>/g, "")
+    .replace(/<meta name="robots"[^>]*>\s*/g, "");
+  fix(/<\/head>/, HEAD, "</head>");
+  fix(/<html([^>]*)>/, (_, a) => `<html${a} data-wlp="${mode}">`, "<html>");
+  // Nothing left that signs in, chats or phones home.
+  if (/wlnav\.js|\/auth\.js|coach\.js|notify\.js|<script[^>]+src="https?:/.test(html)) fail(what + " still loads an Explore account script or an outside script");
+  return html;
+}
+// Scripts copied from explore that talk to Firebase: point them at the preview's stand-in, and take out the project's
+// keys and any email address (staff lists).
+function previewScript(js, what) {
+  js = js.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\/firebase-[a-z-]+\.js/g, "/preview/fakebase.js")
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "preview")
+    .replace(/"[a-z0-9-]+\.(firebaseapp\.com|firebasestorage\.app|appspot\.com)"/g, '"preview.invalid"')
+    .replace(/[A-Za-z0-9._%+-]+@(?!example\.invalid)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, "redacted@example.invalid");
+  if (/gstatic\.com|https:\/\/[^"'`\s]*\/firebase/.test(js)) fail(what + " still loads Firebase from outside");
+  return js;
+}
+
+// ---------- 1. The student Challenges page ----------
+let html = previewPage(liquid(read("_includes/challenges.html"), { site: "students" }), "student", "Challenges (students)");
+const should = (from, to, label) => { if (!html.includes(from)) { warn("wording changed, check: " + label); return; } html = html.split(from).join(to); };
+html = html.replace("<title>Wilderland Challenges</title>", '<title>Wilderland Life Skills Challenges: a preview for families</title>\n<link rel="canonical" href="https://challenges.wilderland.academy/">');
 should("Your plan is saved to your account, so it follows you to any device.", "In this preview, your plan is saved in this browser only.", "the plan note");
 should("Your plan is saved to your account. The plan link", "In this preview, your plan is saved in this browser only. The plan link", "the plan sheet note");
-if (/href="\/(parents|guides|goals|coach|students|lifeskills)\//.test(html)) warn("the page still links into Explore; preview.js will catch the click");
-fs.writeFileSync(path.join(OUT, "index.html"), html);
+write("index.html", html);
 
-// ---------- 3. Copy the page's own files ----------
+// ---------- 2. The Parents Challenges map, with the made-up family's children tagged ----------
+html = previewPage(liquid(read("_includes/challenges.html"), { site: "parents" }), "family", "Challenges (parents)");
+html = html.replace("<title>Wilderland Challenges</title>", "<title>Life Skills · Wilderland parents (preview)</title>");
+write("parents/challenges/index.html", html);
+
+// ---------- 3. My Children and the Labs schedule ----------
+html = read("parents/lifeskills/index.html");
+html = html.replace(/<script>\/\* The tracker's account menu[^<]*<\/script>/, '<div class="acct wlp-acct" id="acct" hidden></div>');
+if (!html.includes('id="acct"')) fail("My Child: couldn't find the account menu");
+html = previewPage(html, "family", "My Child");
+if (!html.includes('src="/lifeskills/app.js"')) fail("My Child no longer loads /lifeskills/app.js");
+write("parents/lifeskills/index.html", html);
+write("lifeskills/app.js", previewScript(read("lifeskills/app.js"), "lifeskills/app.js"));
+write("lifeskills/styles.css", read("lifeskills/styles.css"));
+write("lifeskills/subnav.js", read("lifeskills/subnav.js"));
+
+// ---------- 4. Plain Parents pages ----------
+for (const p of ["parents/passoff/index.html", "parents/passoff/log.html", "parents/ai/index.html"]) write(p, previewPage(read(p), "page", p));
+write("parents/parents.css", read("parents/parents.css"));
+// Fonts the Parents pages load from the Books site.
+for (const m of read("parents/parents.css").matchAll(/url\((\/books\/f\/[a-z0-9-]+\.woff2)\)/g)) fs.mkdirSync(path.join(OUT, "books/f"), { recursive: true }), fs.copyFileSync(path.join(SRC, m[1]), path.join(OUT, m[1])), OUTPUTS.add("books");
+
+// ---------- 5. The Challenges page's own files ----------
 const ASSETS = ["styles.css", "data.js", "ai.js", "app.js", "modal.js", "progress.js", "icons.svg", "LUCIDE-LICENSE.txt", "fonts", "img", "voice"];
-const dest = path.join(OUT, "challenges");
-fs.rmSync(dest, { recursive: true, force: true });
-fs.mkdirSync(dest, { recursive: true });
+fs.rmSync(path.join(OUT, "challenges"), { recursive: true, force: true });
 for (const a of ASSETS) {
   const from = path.join(SRC, "challenges", a);
   if (!fs.existsSync(from)) fail("missing challenges/" + a);
-  fs.cpSync(from, path.join(dest, a), { recursive: true });
+  fs.mkdirSync(path.join(OUT, "challenges"), { recursive: true });
+  fs.cpSync(from, path.join(OUT, "challenges", a), { recursive: true });
 }
-fs.copyFileSync(path.join(SRC, "wl.css"), path.join(OUT, "wl.css"));
-fs.mkdirSync(path.join(OUT, "preview"), { recursive: true });
-for (const f of ["preview.js", "preview.css"]) fs.copyFileSync(path.join(HERE, f), path.join(OUT, "preview", f));
+write("challenges/family.js", previewScript(read("challenges/family.js"), "challenges/family.js"));
+write("wl.css", read("wl.css"));
+for (const f of ["preview.js", "preview.css", "sample.js", "fakebase.js"]) write("preview/" + f, fs.readFileSync(path.join(HERE, f), "utf8"));
 
 // The voice feelings practice page (a "Where to learn" link in data.js, written as "voice.html").
-let voice = read("challenges/voice.html");
-voice = voice.replace(/<div class="wlbar"[^>]*><\/div><script src="\/wlnav\.js"><\/script>/, () => BAR)
-  .replace(/<script type="module" src="\/auth\.js"[^>]*><\/script>/, "")
-  .replace('<link rel="stylesheet" href="/wl.css">', '<link rel="stylesheet" href="/wl.css">\n<link rel="stylesheet" href="/preview/preview.css">\n<meta name="robots" content="noindex">')
+let voice = previewPage(read("challenges/voice.html"), "page", "voice.html")
   .replace(/href="\.\/(#[^"]*)?"/g, (_, h) => 'href="/' + (h || "") + '"').replace(/href="index\.html"/g, 'href="/"');
-if (/wlnav\.js|\/auth\.js/.test(voice)) fail("voice.html still has the Explore bar or sign-in");
-fs.writeFileSync(path.join(dest, "voice.html"), voice);
+write("challenges/voice.html", voice);
 
 // Old and relative addresses.
 const hop = (to, title) => `<!doctype html>
@@ -109,19 +136,20 @@ const hop = (to, title) => `<!doctype html>
 <script>location.replace(${to});</script>
 </head><body style="font-family:system-ui;padding:40px"><p><a href="/">Wilderland Life Skills Challenges</a></p></body></html>
 `;
-fs.writeFileSync(path.join(OUT, "voice.html"), hop('"/challenges/voice.html"', "Voice feelings practice"));
-fs.writeFileSync(path.join(dest, "index.html"), hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
-fs.writeFileSync(path.join(OUT, "404.html"), hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
-// Old pages from before the move to Explore: the parent guide now needs an Explore account.
-fs.writeFileSync(path.join(OUT, "parents.html"), hop('"/#how"', "Wilderland Life Skills Challenges"));
+write("voice.html", hop('"/challenges/voice.html"', "Voice feelings practice"));
+write("challenges/index.html", hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
+write("404.html", hop('"/" + location.hash', "Wilderland Life Skills Challenges"));
+write("parents.html", hop('"/parents/passoff/" + location.hash', "Passing off at home"));
+write("log.html", hop('"/parents/passoff/log.html"', "Home pass-off log"));
 
-// ---------- 4. Nothing private goes out ----------
-// No email addresses (Explore's shared scripts list staff), no Firebase project, no relay address.
+// ---------- 6. Nothing private goes out ----------
+// No email address but the preview's own made-up ones, no Firebase keys or hosts, no relay address.
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const shipped = walk(OUT).filter(f => /\.(html|js|css|svg|txt)$/.test(f) && !/[\\/](build|\.git|\.github)[\\/]/.test(f));
+const shipped = [...OUTPUTS].flatMap(r => { const f = path.join(OUT, r); return fs.statSync(f).isDirectory() ? walk(f) : [f]; }).filter(f => /\.(html|js|css|svg|txt)$/.test(f));
 for (const f of shipped) {
   const t = fs.readFileSync(f, "utf8"), rel = path.relative(OUT, f);
-  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(t.replace(/@(media|font-face|import|keyframes|supports|charset)\b/g, ""))) fail(rel + " contains an email address");
-  if (/apiKey|firebaseio|identitytoolkit|workers\.dev/.test(t)) fail(rel + " mentions Firebase or the relay");
+  const mails = (t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g) || []).filter(x => !/@example\.invalid$/.test(x) && !/^[^@]*@\d+x\./.test(x));
+  if (mails.length) fail(rel + " contains an email address");
+  if (/AIza[0-9A-Za-z_-]{20,}|firebaseapp\.com|firebasestorage\.app|workers\.dev|gstatic\.com\/firebasejs/.test(t)) fail(rel + " mentions Firebase or the relay");
 }
 console.log("Built the preview: " + shipped.length + " files checked, nothing private found.");
