@@ -1,0 +1,226 @@
+/* Wilderland Explore: the shared top bar used on every page under explore.wilderland.academy.
+   Pages link this file in <head>; /wlnav.js draws the bar (see that file). Same bar, same colors, on every site. */
+@font-face{font-family:"WL Uncut";src:url(/challenges/fonts/uncut-sans-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"WL Uncut";src:url(/challenges/fonts/uncut-sans-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+.wlbar{background:#01412f;color:#fff;border-bottom:1px solid rgba(255,255,255,.12);font:600 15px/1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;position:relative;z-index:40}
+.wlbar *{box-sizing:border-box}
+.wlbar a,.wlbar nav{font:inherit;letter-spacing:normal;text-transform:none}
+.wlbar .wlbar-in{display:flex;flex-wrap:nowrap;margin:0;align-items:center;gap:6px 18px;min-height:52px;padding:0 20px;max-width:none}
+.wlbar .wlbar-home{padding:0;margin:0;display:flex;align-items:center;flex:none;color:#fff;text-decoration:none;border-radius:6px}
+.wlbar .wlbar-home svg{display:block;height:22px;width:auto}
+.wlbar .wlbar-home{gap:10px}
+.wlbar .wlbar-home .wlbar-logo{display:block!important}
+.wlbar .wlbar-site{font:700 19px/1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap;padding-right:6px;border-right:1px solid rgba(255,255,255,.22);margin-right:2px}
+.wlbar .wlbar-switch{position:relative;flex:none;margin-left:-8px}
+.wlbar .wlbar-switch>button.wlbar-site{display:inline-flex;align-items:center;gap:5px;background:none;border:0;border-right:1px solid rgba(255,255,255,.22);cursor:pointer;padding:6px 8px 6px 0;border-radius:0;min-height:36px}
+.wlbar .wlbar-switch>button.wlbar-site:hover .wlbar-caret,.wlbar .wlbar-switch>button[aria-expanded="true"] .wlbar-caret{background:rgba(255,255,255,.14)}
+.wlbar .wlbar-caret{width:18px;height:18px;padding:3px;border-radius:6px;flex:none;color:#d5f367;transition:background .15s}
+.wlbar .wlbar-switch>button:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-menu{position:absolute;left:0;top:calc(100% + 6px);min-width:190px;background:#0f231c;border:1px solid #28493d;border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:60}
+.wlbar .wlbar-menu[hidden]{display:none}
+.wlbar .wlbar-menu p{margin:2px 8px 6px;font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a9bbb0}
+.wlbar .wlbar-menu a{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;color:#f6f8ea;text-decoration:none;font-size:15px}
+.wlbar .wlbar-menu a:hover{background:rgba(255,255,255,.08)}
+.wlbar .wlbar-menu a[aria-current]{color:#d5f367}
+.wlbar .wlbar-menu a[aria-current]::after{content:"\2713";font-weight:700}
+.wlbar .wlbar-sites{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;margin:0 0 0 8px;padding:0;background:none;border:0;position:static;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wlbar .wlbar-sites::-webkit-scrollbar{display:none}
+.wlbar .wlbar-sites a{display:inline-flex;margin:0;border:0;box-shadow:none;font-weight:600;font-size:15px;line-height:1;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;color:rgba(255,255,255,.8);text-decoration:none;white-space:nowrap}
+.wlbar .wlbar-sites a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.wlbar .wlbar-sites a[aria-current="page"]{color:#0b2b20;background:#d5f367}
+/* Links that leave Explore (Basecamp): set apart by a thin rule, with an arrow. */
+.wlbar .wlbar-sites a.wlbar-ext{gap:5px;margin-left:8px;position:relative;color:rgba(255,255,255,.72)}
+/* Laptop widths: tighter tabs so the Guides row (six tabs + Basecamp) fits beside search and Trail Partner. */
+@media (max-width:1500px){.wlbar .wlbar-sites a{padding:0 9px}}
+.wlbar .wlbar-sites a.wlbar-ext::before{content:"";position:absolute;left:-6px;top:9px;bottom:9px;border-left:1px solid rgba(255,255,255,.25)}
+.wlbar .wlbar-out{width:11px;height:11px;flex:none;opacity:.85}
+.wlbar .wlbar-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:#ffb454;color:#2a1700;font:700 11px/18px Inter,system-ui,sans-serif}
+.wlbar .wlbar-badge.urgent{background:#ff6b5b;color:#fff}
+.wlbar .wlbar-auth{margin-left:auto;display:flex;align-items:center;flex:none}
+/* The Guide Mentor button (Guides site). Sits at the right, before the sign-in chip. */
+.wlbar .wlbar-mentor{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 12px 0 8px;border:0;border-radius:999px;background:rgba(213,243,103,.14);color:#f6f8ea;font:600 14.5px/1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;cursor:pointer}
+.wlbar .wlbar-mentor span[aria-hidden]{font-size:20px;line-height:1}
+.wlbar .wlbar-mentor:hover{background:rgba(213,243,103,.26)}
+.wlbar .wlbar-mentor:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-mentor + .wlbar-auth{margin-left:8px}
+/* Laptop widths: Trail Partner shows just 🐲 (its name stays in the tooltip and for screen readers). */
+@media (max-width:1400px){.wlbar .wlbar-mentor{padding:0 8px}.wlbar .wlbar-mentor .wlbar-mentor-t{display:none}}
+.wlbar a:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+/* Search (everyone): the first thing on the right of the bar; what follows it sits 8px after. */
+.wlbar .wlbar-search{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:none;min-height:36px;padding:0 8px 0 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);color:#f6f8ea;font:600 14px/1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;cursor:pointer}
+.wlbar .wlbar-search svg{width:17px;height:17px;flex:none}
+.wlbar .wlbar-search kbd{font:600 11.5px/1 ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.12);color:#d5f367}
+.wlbar .wlbar-search:hover{background:rgba(255,255,255,.12)}
+.wlbar .wlbar-search:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-search ~ .wlbar-mentor,.wlbar .wlbar-search ~ .wlbar-test,.wlbar .wlbar-search ~ .wlbar-auth{margin-left:8px}
+/* Test view (testers only): the switch in the bar and the strip under it while viewing as a test account. */
+.wlbar .wlbar-test{position:relative;flex:none;margin-left:auto}
+.wlbar .wlbar-test + .wlbar-auth{margin-left:8px}
+.wlbar .wlbar-mentor + .wlbar-test{margin-left:8px}
+.wlbar .wlbar-testbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 9px;border:1px dashed rgba(255,255,255,.35);border-radius:999px;background:none;color:#f6f8ea;font:600 14px/1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.wlbar .wlbar-testbtn span[aria-hidden]{font-size:16px}
+.wlbar .wlbar-testbtn.on{background:#f3c84b;color:#2b1d00;border:1px solid #f3c84b}
+.wlbar .wlbar-testbtn:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-testmenu{left:auto;right:0;min-width:230px}
+.wlbar .wlbar-testbands{display:flex;gap:6px;padding:2px 8px 8px}
+.wlbar .wlbar-testbands button{flex:1;min-height:34px;border-radius:999px;border:1px solid #28493d;background:none;color:#f6f8ea;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.wlbar .wlbar-testbands button[aria-pressed=true]{background:#d5f367;color:#0b2b20;border-color:#d5f367}
+.wlbar .wlbar-menu p.wlbar-testnote{text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;line-height:1.4;margin-top:4px}
+.wlbar .wlbar-banner{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:8px 20px;background:#f3c84b;color:#2b1d00;font:500 14px/1.4 Inter,system-ui,sans-serif}
+.wlbar .wlbar-banner button{border:0;border-radius:999px;padding:7px 12px;background:#2b1d00;color:#fff;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+/* The site's own name in its header, the same on every site. */
+.wl-title{font:700 22px/1.1 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;text-decoration:none;white-space:nowrap}
+@media (max-width:640px){
+  .wlbar .wlbar-in{padding:0 12px;gap:4px 8px;min-height:48px}
+  .wlbar .wlbar-home svg{height:18px}
+  .wlbar .wlbar-home{gap:7px}
+  .wlbar .wlbar-site{font-size:16px;padding-right:5px}
+  .wlbar .wlbar-switch{margin-left:-4px}
+  .wlbar .wlbar-caret{width:16px;height:16px}
+  .wlbar .wlbar-sites{margin-left:0;gap:0}
+  .wlbar .wlbar-sites a{padding:0 9px;font-size:14px;min-height:34px}
+  .wl-title{font-size:19px}
+  .wlbar .wla>button>span:nth-child(2){display:none}
+  .wlbar .wlbar-mentor{padding:0 8px}
+  .wlbar .wlbar-mentor-t{display:none}
+  .wlbar .wlbar-testbtn{padding:0 8px}
+  .wlbar .wlbar-search{padding:0 9px;border-color:transparent}
+  .wlbar .wlbar-search-t,.wlbar .wlbar-search kbd{display:none}
+  .wlbar .wlbar-test-t{display:none}
+  .wlbar .wlbar-banner{padding:8px 12px;font-size:13px}
+}
+@media (max-width:360px){.wlbar .wlbar-sites a{padding:0 7px;font-size:13.5px}}
+@media print{.wlbar{display:none}}
+/* Sign-in gate: <body data-gated class="wl-pending">, content in .wl-gated, panel in .wl-gate */
+body[data-gated]:not(.wl-in) .wl-gated{display:none!important}
+.wl-gate,.wl-wait{display:none}
+body[data-gated].wl-out .wl-gate{display:block}
+body[data-gated].wl-pending .wl-wait{display:block}
+.wl-gate{max-width:520px;margin:48px auto;box-sizing:border-box;width:calc(100% - 32px);padding:28px 26px;border-radius:18px;background:#0f231c;border:1px solid #28493d;color:#f6f8ea;text-align:center;font:400 16px/1.5 Inter,system-ui,sans-serif}
+.wl-gate h2{font:700 26px/1.15 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif;margin:6px 0 8px;letter-spacing:-.01em}
+.wl-gate p{color:#a9bbb0;margin:0 0 18px}
+.wl-gate .wl-lock{font-size:34px}
+.wl-gate button{font:600 16px/1 Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:13px 20px;background:#d5f367;color:#0b2b20;cursor:pointer}
+.wl-gate small{display:block;margin-top:14px;color:#7f978b;font-size:13px}
+.wl-wait{text-align:center;color:#a9bbb0;padding:60px 20px;font:400 15px Inter,system-ui,sans-serif}
+
+/* Mid-size screens: the search button shrinks to its icon and shortcut so the site tabs keep their room. */
+@media (max-width:1440px){.wlbar .wlbar-search-t{display:none}.wlbar .wlbar-search{padding-left:9px}}
+@media (max-width:980px){.wlbar .wlbar-search kbd{display:none}}
+
+/* Phones: the site's sections go in the ☰ menu (no sideways scrolling). */
+.wlbar .wlbar-burger{display:none;flex:none;width:40px;height:40px;margin-left:4px;border:0;border-radius:999px;background:none;color:#f6f8ea;cursor:pointer;place-items:center}
+.wlbar .wlbar-burger svg{width:24px;height:24px}
+.wlbar .wlbar-burger[aria-expanded="true"]{background:rgba(255,255,255,.12)}
+.wlbar .wlbar-burger:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-drawer{position:absolute;left:0;right:0;top:100%;z-index:70;background:#0f231c;border-bottom:1px solid #28493d;box-shadow:0 18px 40px rgba(0,0,0,.45);max-height:calc(100vh - 60px);overflow-y:auto}
+.wlbar .wlbar-drawer[hidden]{display:none}
+.wlbar .wlbar-drawer-in{display:flex;flex-direction:column;padding:8px 12px 14px}
+.wlbar .wlbar-drawer a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;color:#f6f8ea;text-decoration:none;font:600 17px/1.2 "WL Uncut","Uncut Sans",Inter,system-ui,sans-serif}
+.wlbar .wlbar-drawer a:hover{background:rgba(255,255,255,.08)}
+.wlbar .wlbar-drawer a[aria-current="page"]{background:#d5f367;color:#0b2b20}
+.wlbar .wlbar-drawer p{margin:12px 14px 4px;font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a9bbb0}
+.wlbar .wlbar-drawer-sites{display:flex;gap:8px;padding:0 6px}
+.wlbar .wlbar-drawer-sites a{flex:1;justify-content:center;min-height:44px;border:1px solid #28493d;font-size:15px}
+.wlbar .wlbar-drawer a.wlbar-ext{margin-top:8px;border-top:1px solid #28493d;border-radius:0;color:rgba(255,255,255,.75);font-size:15px;justify-content:flex-start}
+@media (max-width:760px){
+  .wlbar .wlbar-sites{display:none}
+  .wlbar .wlbar-burger{display:grid}
+  .wlbar .wlbar-in{gap:4px 6px}
+}
+
+/* Test view choices inside an account menu (sign-in chip, the Life Skills tracker's menu, or the standalone button). */
+.wl-testsec{margin:6px 0 2px;padding-top:8px;border-top:1px solid rgba(127,127,127,.3)}
+.wl-testsec p{margin:2px 8px 6px;font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.wl-testsec p.wlbar-testnote{text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;line-height:1.4;margin-top:4px}
+.wl-testsec a{display:flex;justify-content:space-between;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;font:500 15px/1.2 Inter,system-ui,sans-serif}
+.wl-testsec a:hover{background:rgba(127,127,127,.15)}
+.wl-testsec a[aria-current]{font-weight:700}
+.wl-testsec a[aria-current]::after{content:"\2713";font-weight:700}
+.wl-testsec .wlbar-testbands{display:flex;gap:6px;padding:2px 8px 4px}
+.wl-testsec .wlbar-testbands button{flex:1;min-height:34px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:none;color:inherit;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.wl-testsec .wlbar-testbands button[aria-pressed=true]{background:#d5f367;color:#0b2b20;border-color:#d5f367}
+.wlbar .wlbar-testmenu .wl-testsec{margin:0;padding:0;border:0}
+
+/* Phones: a page's own row of sections becomes one "Section ▾" button that opens the list. */
+.wl-secbtn{display:none}
+@media (max-width:760px){
+  .wl-secbtn:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:0;padding:8px 14px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:rgba(127,127,127,.08);color:inherit;font:600 16px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;order:3}
+  .wl-secbtn .wl-secbtn-k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+  .wl-secbtn .wl-secbtn-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wl-secbtn .wlbar-caret{width:20px;height:20px;transition:transform .15s}
+  .wl-secbtn[aria-expanded="true"] .wlbar-caret{transform:rotate(180deg)}
+  nav.wl-collapsible{display:none!important}
+  nav.wl-collapsible.open{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:4px!important;overflow:visible!important;order:4;width:100%;margin:6px 0 0!important}
+  nav.wl-collapsible.open a,nav.wl-collapsible.open button{display:flex;align-items:center;min-height:44px;white-space:normal;border-radius:8px}
+}
+
+/* ---------- Section menus on the left (Mentor Mindset, Behavior, At Home, Our Approach) ----------
+   /wlnav.js wraps <div class="trail wlside"> and its <main> in .wlside-wrap. On wide screens the sections run down the
+   left; each page keeps its own colors (its .trail background and its current-section highlight). Narrower screens keep
+   the row, and phones the "Section ▾" button. */
+@media (min-width:1000px){
+  .wlside-wrap{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start}
+  .wlside-wrap:has(> .trail[hidden]){grid-template-columns:minmax(0,1fr)}
+  .wlside-wrap > .trail{position:sticky;top:0;height:100vh;overflow-y:auto;z-index:20;border-bottom:0;border-right:1px solid rgba(128,128,128,.28);backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:thin}
+  .wlside-wrap > .trail .in{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0}
+  .wlside-wrap > .trail nav{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;padding:18px 12px;overflow:visible;flex:none}
+  .wlside-wrap > .trail nav a{display:block;white-space:normal;line-height:1.3;text-align:left;border-radius:8px;padding:9px 12px;flex:none}
+  .wlside-wrap > .trail nav a:not([aria-current]){border-color:transparent;background:transparent}
+  .wlside-wrap > .trail nav a:not([aria-current]):hover{border-color:transparent;background:rgba(128,128,128,.14)}
+  .wlside-wrap > .trail .in > :not(nav){padding:0 12px 18px}
+  .wlside-wrap > main{min-width:0}
+}
+@media print{.wlside-wrap{display:block}}
+
+/* ---------- The Life Skills sub-bar (Guides and Parents) ----------
+   The slim forest bar under the top bar, the same on the tracker, the Challenges map and the Lab builder:
+   <header class="nav wlsub">. Same height, title, link style and spacing everywhere, so nothing shifts between them. */
+header.nav.wlsub{background:#015640;color:#f0f2f0}
+header.nav.wlsub .nav-in,header.nav.wlsub .nav-inner{display:flex;align-items:center;flex-wrap:nowrap;gap:12px 28px;min-height:56px;max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+header.nav.wlsub .brand{display:flex;align-items:center;margin:0 auto 0 0;padding:0;color:#fff;text-decoration:none;font:700 20px/1 "Uncut Sans","WL Uncut",Inter,system-ui,sans-serif;letter-spacing:-.4px;flex:none}
+header.nav.wlsub .brand img{display:none}
+header.nav.wlsub .brand span{border:0;padding:0;font:inherit;letter-spacing:inherit}
+header.nav.wlsub .nav-links{display:flex;flex-wrap:nowrap;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+header.nav.wlsub .nav-links a{color:#c9c9c9;text-decoration:none;font:400 16px/1.2 "Uncut Sans",Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;white-space:nowrap}
+header.nav.wlsub .nav-links a:hover{color:#fff;text-decoration:none}
+header.nav.wlsub .nav-links a[aria-current="page"]{color:#121213;background:#d5f367;text-decoration:none}
+@media (max-width:760px){header.nav.wlsub .nav-in,header.nav.wlsub .nav-inner{min-height:48px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}}
+/* The tracker's account menu, moved into the top bar so it sits where the sign-in chip is on every other page. */
+.wlbar .acct{position:relative;flex:none}
+.wlbar .acct > button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;border-radius:999px;padding:7px 12px 7px 7px;background:#d5f367;color:#0b2b20;font:600 14px/1 Inter,"Uncut Sans",system-ui,sans-serif;letter-spacing:0;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.wlbar .acct > button .av{width:24px;height:24px;border-radius:50%;background:#015640;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.wlbar .acct .acct-menu{top:calc(100% + 8px);z-index:60}
+@media (max-width:640px){.wlbar .acct > button > span:nth-child(2){display:none}.wlbar .acct > button{padding:6px}}
+
+/* "More": tabs that don't fit the row on this screen (/wlnav.js fit()). Phones use the ☰ menu instead. */
+.wlbar .wlbar-sites a[hidden]{display:none}
+.wlbar .wlbar-more{position:relative;flex:none}
+.wlbar .wlbar-more[hidden]{display:none}
+.wlbar .wlbar-more>button{display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;color:#fff;opacity:.8;font-family:inherit;font-weight:600;font-size:15px;line-height:1;padding:0 12px;min-height:36px;border-radius:999px;white-space:nowrap}
+.wlbar .wlbar-more>button:hover,.wlbar .wlbar-more>button[aria-expanded="true"]{opacity:1;background:rgba(255,255,255,.1)}
+.wlbar .wlbar-more>button:focus-visible{outline:2px solid #d5f367;outline-offset:2px}
+.wlbar .wlbar-more .wlbar-menu{left:auto;right:0}
+@media (max-width:760px){.wlbar .wlbar-more{display:none !important}}
+/* Phones (Nov 25, 2026): the bar's row (logo, site name, search, Trail Partner, to-dos, notifications, account, menu)
+   was wider than a 375px screen, so the whole page scrolled sideways and its pop-ups ran off the edge. Tighter spacing
+   and 32px buttons make it fit; under 400px the Trail Partner shortcut steps aside (it's on the Guides home and in
+   search), and the site name can shrink with an ellipsis rather than push the row wider. */
+@media (max-width:480px){
+  .wlbar .wlbar-in{padding:0 8px;gap:4px}
+  .wlbar .wlbar-search,.wlbar .wlbar-mentor{min-height:32px;padding:0 7px}
+  .wlbar .wltk,.wlbar .wlbell{width:32px;height:32px}
+  .wlbar .wlbar-auth{margin-left:4px}
+  .wlbar .wla>button{padding:3px}
+  .wlbar .wla>button .st{display:none}
+  .wlbar .wlbar-burger{width:34px}
+  .wlbar .wlbar-switch{flex:0 1 auto;min-width:0}
+  .wlbar .wlbar-switch>button.wlbar-site{max-width:100%;min-width:0;overflow:hidden}
+}
+@media (max-width:400px){.wlbar .wlbar-mentor{display:none}}
+
+/* ---------- Icons (design system, Nov 27, 2026) ----------
+   Every interface icon draws the same 1.75px line with round caps, whatever size it is shown at. Icons drawn in page
+   scripts (search, to-dos, notifications) and the bar's own are covered here; a page's own icon gets class "wl-ico".
+   Illustrations are not icons and keep their own line weights. */
+.wlbar svg:not(.wlbar-logo) *,.wltk svg *,.wlbell svg *,.wls svg *,.wl-secbtn svg *,svg.wl-ico *{vector-effect:non-scaling-stroke;stroke-width:1.75px;stroke-linecap:round;stroke-linejoin:round}

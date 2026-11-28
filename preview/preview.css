@@ -1,0 +1,19 @@
+/* The families' preview: the bar's extras, the note under it, and the "sample" labels. */
+.wlp-bar .wlbar-in{justify-content:flex-start}
+.wlp-bar .wlbar-home{text-decoration:none}
+.wlp-bar .wlbar-site{border-right:0}
+.wlp-tag{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:999px;background:#D5F367;color:#121213;font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.wlp-out{margin-left:auto;color:#fff;text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;padding:8px 0}
+.wlp-out:hover{color:#D5F367}
+.wlp-out:focus-visible,.wlp-bar .wlbar-home:focus-visible{outline:2px solid #D5F367;outline-offset:2px;border-radius:6px}
+.wlp-note{background:#FBFEF0;color:#111;font:400 15px/1.45 'Uncut Sans',system-ui,sans-serif}
+.wlp-in{max-width:1200px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.wlp-in p{margin:0;flex:1 1 420px}
+.wlp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wlp-pick span{font-weight:600;margin-right:4px;font-size:14px}
+.wlp-pick .chip{text-decoration:none;color:inherit}
+.wlp-pick .chip[aria-pressed="true"]{background:#015640;color:#fff}
+.wlp-sample{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 9px;border-radius:999px;background:#FEF2CD;color:#6b3a07;font-size:13px;font-weight:600;letter-spacing:.02em}
+.wlp-fox .sheet-sec p,.wlp-fox li{line-height:1.5}
+.wlp-list{margin:4px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+@media (max-width:560px){.wlp-out{display:none}.wlp-tag{font-size:12px}.wlp-in{font-size:14px;padding-top:10px;padding-bottom:10px;gap:8px}.wlp-in p{flex-basis:100%}.wlp-long{display:none}.wlp-pick span{flex-basis:100%;font-size:13px}.wlp-pick .chip{min-height:36px;padding:4px 14px;font-size:15px}}
