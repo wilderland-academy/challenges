@@ -191,14 +191,14 @@
         about: "A slow walk along the creek looking for tracks, scat, chewed sticks and other signs. Each child keeps a track card and matches prints to the animals that made them.",
         home: "On your next walk, play \"who was here?\" Ask your child to find one track or sign and guess what made it. Mud and fresh snow work best.",
         links: ["extension.usu.edu/swaner/naturalist-news/winter-wildlife"] },
-      { title: "Treehouse Builders", comps: ["NL-25", "AI-06", "FE-11", "CG-10"], where: "Lower Campus, by the gate",
-        about: "The crew rebuilds the old treehouse into a safe, low platform fort, with each child driving real screws with a real drill. Tool skills come one at a time on practice boards, with one adult for every two children at the tool station. Children vote on the design, name it, and each owns one part. A builder inspects it before anyone plays on it, and families come to a ribbon cutting.",
-        home: "Let your child help with a real fix at home: holding the level, handing you the right screw, or driving one with you. Talk about why we wear safety glasses. Please send old clothes that can get paint and sawdust on them.",
-        links: ["makezine.com/article/workshop/woodworking/skill-set-teaching-k"] }
+      { title: "Campus Explorers", comps: ["NL-22", "NL-09", "NL-01", "AI-03"], where: "Lower Campus and the creek trail",
+        about: "Each child claims a sit spot and visits it every week, learns to name five campus plants, and practices finding the way back to the meeting spot using landmarks. Together the crew draws a big map of the campus with everyone's spots on it. On the last day, children lead their families on a short walk to their sit spot and show them one plant they know.",
+        home: "Pick a sit spot at home or in a park and sit there together for 5 quiet minutes, then ask what your child heard. On walks, let them lead the way back using landmarks.",
+        links: ["inaturalist.org/pages/seek_app"] }
     ], [
-      { weeks: 6, title: "The 1,000-Piece Build", comps: ["SG-14", "SG-20", "CG-04", "AI-05"], where: "Lower Campus, indoors",
-        about: "Each child finishes a 1,000-piece set alone from the instruction book, or a 2,000-piece set with a partner. They warm up with 100- and 300-piece builds, learn to sort and check each page, and keep a build log. No adult places a brick. Families come to a gallery where each builder explains the hardest step.",
-        home: "Ask your child to show you their build log and tell you about a mistake they found and fixed. At home, any long project they finish by themselves (a puzzle, a big drawing) builds the same muscles." },
+      { weeks: 6, title: "Snow Ready", comps: ["SG-06", "SG-15", "FE-09", "AI-05"], where: "Lower Campus",
+        about: "A winter Lab that makes every winter day run better. Children practice putting on all their snow gear by themselves in 5 minutes or less, play snow games that need sharing and taking turns, and learn a belly-breathing calm-down for when they come in cold and cross. Indoor days are for tangram puzzles. When the whole crew can gear up on their own, everyone gets more time outside.",
+        home: "Let your child put on their own snow gear every morning, even when it's slower, and time it together once a week. Practice the order: snow pants, boots, coat, hat, then gloves last. Label everything with their name, please." },
       { days: 1, title: "Winter Bird Count", comps: ["NL-03"], where: "Lower Campus meadow",
         about: "We hang pinecone feeders and count every bird that visits in an hour: chickadees, magpies, juncos and more. Each child practices naming five birds by sight.",
         home: "If you can, hang a feeder where your child can see it from a window. The free Merlin app helps put names to birds.",
@@ -224,10 +224,10 @@
         about: "Students learn to take a wheel off, find a leak, patch a tube and put it all back together, then ride a skills course with cones.",
         home: "Next time a tire is flat, let your child lead the fix while you hand them tools.",
         links: ["parktool.com/en-us/blog/repair-help/inner-tube-repair", "parktool.com/en-us/blog/repair-help/tire-and-tube"] },
-      { title: "Pop-Up Restaurant", comps: ["EN-08", "VC-03", "VC-04", "FE-10"], where: "Lower Campus kitchen",
-        about: "The crew plans, cooks and serves a three-course dinner to 40 paying guests the week before winter break. Students design the menu, price it from real grocery costs, take reservations and run every station except the oven. Every dish is tested twice before service, and the books have to balance to the dollar.",
-        home: "Let your child cook one family meal a week with you, start to finish: shopping list, prep, cooking and cleanup. Talk about what each ingredient cost. Buy a ticket to the dinner if you can.",
-        links: ["kidshealth.org/en/parents/kids-cook", "thespeckledpalate.com/how-to-create-a-cooking-timeline"] }
+      { title: "Cardboard Arcade", comps: ["AI-03", "AI-06", "VC-02", "FE-11"], where: "Lower Campus",
+        about: "Students design and build working arcade games out of cardboard: ball tosses, claw machines, pinball, mazes. They test each game with younger students, fix what breaks or bores people, and add tickets and prizes. It ends with an Arcade Night before winter break, where families buy a fun pass and the crew gives what it raises to a cause the students choose.",
+        home: "Save clean boxes, tubes and bottle caps for the build. Ask your child to explain how their game works and what they changed after testing it, and play it with them at Arcade Night.",
+        links: ["byrdseed.com/blog/building-confidence-in-creativity"] }
     ], [
       { weeks: 6, title: "Stage Night", comps: ["SP-08", "SP-02", "SP-09", "FE-11"], where: "Lower Campus, then the stage",
         about: "The crew writes, rehearses and performs an original 20-minute show for an audience of 100. Daily voice and stage drills, scenes rehearsed in small groups, and a visit from a local theater coach. Students run tickets, programs and an intermission bake sale.",
