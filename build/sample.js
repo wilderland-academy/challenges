@@ -1,4 +1,5 @@
-// Made-up data for the families' preview. Nothing here is a real student, family, guide or Lab.
+// Made-up data for the families' preview. Every pass is from this school year (the tracker started this year), so
+// each child's credits add up to the feats listed on their page. Nothing here is a real student, family, guide or Lab.
 // One family (the Alders: Ivy in kindergarten, Juniper in 3rd grade, Rowan in 7th), with Labs, Coaching Session
 // takeaways, goals, books and project ideas. Dates are worked out from today, so the preview always looks like the current school year.
 // Challenge ids come from the live challenge list (window.WL), so a retired challenge never shows up.
@@ -8,9 +9,9 @@
   var FAMILY = "family@example.invalid";
   var GUIDES = { "K–1": "fern@example.invalid", "2–4": "willow@example.invalid", "5–8": "aspen@example.invalid" };
   var KIDS = {
-    ivy: { name: "Ivy Alder", band: "K–1", grade: "K", family: true, past: 0, now: ["NL", "FE", "SP", "EN"] },
-    juniper: { name: "Juniper Alder", band: "2–4", grade: "3", family: true, past: 5, now: ["EN", "EN", "NL", "NL", "FE", "SP"] },
-    rowan: { name: "Rowan Alder", band: "5–8", grade: "7", family: true, past: 27, now: ["NL", "EN", "EN", "VC", "SP", "FE", "CG"], epic: true }
+    ivy: { name: "Ivy Alder", band: "K–1", grade: "K", family: true, past: 0, now: ["NL", "FE", "SP", "EN", "NL", "SG"] },
+    juniper: { name: "Juniper Alder", band: "2–4", grade: "3", family: true, past: 0, now: ["EN", "EN", "NL", "NL", "FE", "SP", "SG", "CG", "AI"] },
+    rowan: { name: "Rowan Alder", band: "5–8", grade: "7", family: true, past: 0, now: ["NL", "EN", "EN", "VC", "SP", "FE", "CG", "SG", "AI", "NL"], epic: true }
   };
   
   // ---------- dates ----------
@@ -67,7 +68,7 @@
         if (c) { pass(c, lastYear[Math.floor((i + 0.5) * lastYear.length / (K.past + 1)) % lastYear.length]); credits += c.cr || 1; }
         i++;
       }
-      var now = K.now.slice(0, Math.max(0, Math.min(K.now.length, Math.floor(thisYear.length / 6))));
+      var now = K.now.slice(0, Math.max(0, Math.min(K.now.length, Math.floor(thisYear.length / 5))));
       if (K.epic && now.length > 2) now[1] = "EPIC";
       now.forEach(function (k, j) {
         var c = k === "EPIC" ? (pick(null, j, true) || pick(null, j)) : pick(k, j + 3);
@@ -196,7 +197,7 @@
     { sid: "juniper", by: "Ms. Willow", at: -7, actions: ["Pack my backpack the night before, every school night this week"], checkIn: "Friday at pickup", talked: ["Mornings feel rushed; she picked one habit to try", "Which Kindness Week act she's proudest of"] },
     { sid: "rowan", by: "Ms. Aspen", at: -1, actions: ["Finish the costing sheet for my Market Day product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["Market Day: what he'll make and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
     { sid: "rowan", by: "Ms. Aspen", at: -6, actions: ["Keep my phone in the kitchen by 9 pm for 5 nights"], checkIn: "Monday morning", talked: ["Late nights on the phone, and a plan he chose himself", "His trail camera project and what parts he needs"] },
-    { sid: "rowan", by: "Ms. Aspen", at: -11, actions: ["Pick one Epic to start before winter break"], checkIn: "Next Coaching Session", talked: ["Which Epic fits his interests: he's leaning toward the business one"] }
+    { sid: "rowan", by: "Ms. Aspen", at: -11, actions: ["Pick my next Epic before winter break"], checkIn: "Next Coaching Session", talked: ["Which Epic fits his interests: he's leaning toward the business one"] }
   ];
 
   // Guides show as "Ms. <name>", so it's clear who is a guide.
