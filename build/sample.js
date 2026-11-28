@@ -1,5 +1,6 @@
-// Made-up data for the families' preview. Nothing here is a real student, family, guide or Lab.
-// One family (the Alders: Ivy in kindergarten, Juniper in 3rd grade, Rowan in 7th), with Labs, Summit Session
+// Made-up data for the families' preview. Every pass is from this school year (the tracker started this year), so
+// each child's credits add up to the feats listed on their page. Nothing here is a real student, family, guide or Lab.
+// One family (the Alders: Ivy in kindergarten, Juniper in 3rd grade, Rowan in 7th), with Labs, Coaching Session
 // takeaways, goals, books and project ideas. Dates are worked out from today, so the preview always looks like the current school year.
 // Challenge ids come from the live challenge list (window.WL), so a retired challenge never shows up.
 // Used by fakebase.js, which answers the Parents pages' Firestore reads from it.
@@ -8,9 +9,9 @@
   var FAMILY = "family@example.invalid";
   var GUIDES = { "K–1": "fern@example.invalid", "2–4": "willow@example.invalid", "5–8": "aspen@example.invalid" };
   var KIDS = {
-    ivy: { name: "Ivy Alder", band: "K–1", grade: "K", family: true, past: 0, now: ["NL", "FE", "SP", "EN"] },
-    juniper: { name: "Juniper Alder", band: "2–4", grade: "3", family: true, past: 5, now: ["EN", "EN", "NL", "NL", "FE", "SP"] },
-    rowan: { name: "Rowan Alder", band: "5–8", grade: "7", family: true, past: 27, now: ["NL", "EN", "EN", "VC", "SP", "FE", "CG"], epic: true }
+    ivy: { name: "Ivy Alder", band: "K–1", grade: "K", family: true, past: 0, now: ["NL", "FE", "SP", "EN", "NL", "SG"] },
+    juniper: { name: "Juniper Alder", band: "2–4", grade: "3", family: true, past: 0, now: ["EN", "EN", "NL", "NL", "FE", "SP", "SG", "CG", "AI"] },
+    rowan: { name: "Rowan Alder", band: "5–8", grade: "7", family: true, past: 0, now: ["NL", "EN", "EN", "VC", "SP", "FE", "CG", "SG", "AI", "NL"], epic: true }
   };
   
   // ---------- dates ----------
@@ -67,7 +68,7 @@
         if (c) { pass(c, lastYear[Math.floor((i + 0.5) * lastYear.length / (K.past + 1)) % lastYear.length]); credits += c.cr || 1; }
         i++;
       }
-      var now = K.now.slice(0, Math.max(0, Math.min(K.now.length, Math.floor(thisYear.length / 6))));
+      var now = K.now.slice(0, Math.max(0, Math.min(K.now.length, Math.floor(thisYear.length / 5))));
       if (K.epic && now.length > 2) now[1] = "EPIC";
       now.forEach(function (k, j) {
         var c = k === "EPIC" ? (pick(null, j, true) || pick(null, j)) : pick(k, j + 3);
@@ -150,55 +151,60 @@
   // ---------- Labs (at: school days from today; negative is past) ----------
   var R = "https://www.rei.com/learn/expert-advice/";
   var LABS = [
-    { at: -14, title: "Tracks and Signs Walk", bands: ["K–1", "2–4"], start: "09:30", end: "11:30", where: "Lower Campus creek trail", guides: "Fern and Willow",
+    { at: -14, title: "Tracks and Signs Walk", bands: ["K–1", "2–4"], start: "09:30", end: "11:30", where: "Lower Campus creek trail", guides: "Ms. Fern and Ms. Willow",
       challenges: ["NL-04.3", "NL-04.1"],
       about: "A slow walk along the creek looking for tracks, scat, chewed sticks and other signs. Each child keeps a track card, and the older students coach the younger ones on what made each print.",
       home: "On your next walk, play \"who was here?\" Ask your child to find one track or sign and guess what made it, then check together. Mud and fresh snow work best." },
-    { at: -6, title: "Kindness Week", bands: ["2–4"], days: 5, start: "", end: "", where: "Upper and Lower Campus", guides: "Willow",
+    { at: -6, title: "Kindness Week", bands: ["2–4"], days: 5, start: "", end: "", where: "Upper and Lower Campus", guides: "Ms. Willow",
       challenges: ["FE-05.2"],
       about: "A week of small kind acts, some done in secret. Students log each one, and at Friday's closing circle the crew guesses who did what.",
       home: "Ask at dinner: \"What's one kind thing you did today that nobody asked you to do?\" If you notice a kind act at home, write it down with the date. A parent's note counts as evidence for this challenge." },
-    { at: 2, title: "Bird Feeder Lab", bands: ["K–1"], start: "09:00", end: "11:00", where: "Lower Campus meadow", guides: "Fern",
+    { at: 2, title: "Bird Feeder Lab", bands: ["K–1"], start: "09:00", end: "11:00", where: "Lower Campus meadow", guides: "Ms. Fern",
       challenges: ["NL-03.1"],
       about: "We'll make pinecone feeders, hang them by the creek and learn to name the birds that come: chickadees, magpies, juncos and more. Each child practices naming five birds by sight.",
       home: "If you can, hang a feeder where your child can see it from a window and spend five minutes a day noticing who visits. The free Merlin app can help put names to birds. Send a photo of your feeder to share at circle.",
       links: [{ label: "Merlin Bird ID app (Cornell Lab)", url: "https://merlin.allaboutbirds.org/" }, { label: "Counting birds at your feeder (Project FeederWatch)", url: "https://feederwatch.org/about/how-to-participate/" }] },
-    { at: 4, title: "Fire Lab: build, tend, put out", bands: ["5–8"], start: "13:00", end: "15:00", where: "Upper Campus fire circle", guides: "Aspen",
+    { at: 4, title: "Fire Lab: build, tend, put out", bands: ["5–8"], start: "13:00", end: "15:00", where: "Upper Campus fire circle", guides: "Ms. Aspen",
       challenges: ["NL-24.3", "NL-24.4"],
       about: "Students gather tinder, kindling and fuel, build a fire with one match, keep it going, then put it out cold: drown, stir, feel. Everyone passes the fire safety Gate with a guide before lighting anything.",
       home: "Please don't practice lighting fires at home unless an adult is right there. You can help by asking your child to explain the three things a fire needs and how they'd put one out. Send warm layers and gloves; we'll be outside all afternoon.",
       links: [{ label: "How to build a campfire (REI)", url: R + "campfire-basics.html" }, { label: "How to put out a campfire: drown, stir, feel (Smokey Bear)", url: "https://smokeybear.com/campfire-safety" }] },
-    { at: 7, title: "Snow Shelter Build", bands: ["2–4", "5–8"], days: 2, start: "09:00", end: "12:00", where: "Upper Campus woods", guides: "Willow and Aspen",
+    { at: 7, title: "Snow Shelter Build", bands: ["2–4", "5–8"], days: 2, start: "09:00", end: "12:00", where: "Upper Campus woods", guides: "Ms. Willow and Ms. Aspen",
       challenges: ["NL-23.1", "NL-23.2"],
       about: "Two mornings in the snow. Grades 2–4 set up tarp shelters that stay dry underneath; grades 5–8 build debris shelters and test them for 30 minutes. Mixed crews, with older students as builders and younger ones as checkers.",
       home: "Dress in layers both days: a base layer, a warm middle layer and a waterproof shell, plus a spare pair of gloves and socks in a bag. A great practice at home is letting your child dress for the weather on their own and checking each other's layers.",
       links: [{ label: "Layering basics (REI)", url: R + "layering-basics.html" }] },
-    { at: 9, title: "Campfire Stories", bands: ["K–1"], start: "13:30", end: "14:30", where: "Lower Campus story circle", guides: "Fern",
+    { at: 9, title: "Campfire Stories", bands: ["K–1"], start: "13:30", end: "14:30", where: "Lower Campus story circle", guides: "Ms. Fern",
       challenges: ["SP-03.5"],
       about: "Each child retells a folk tale like The Three Billy Goats Gruff to the crew, with a beginning, a middle and an end, a loud voice and a face that shows the feeling.",
       home: "Read one folk tale together a few times this week, then ask your child to tell it back to you without the book. Pretend you're the audience at a campfire: lean in, react and clap at the end.",
       links: [{ label: "How to tell a campfire story (Missouri Dept. of Conservation, Xplor)", url: "https://mdc.mo.gov/magazines/xplor/2019-09/how" }] },
-    { at: 12, title: "Market Day", bands: ["5–8"], days: 3, start: "", end: "", where: "Upper Campus, then a family market at Basecamp", guides: "Aspen",
+    { at: 12, title: "Market Day", bands: ["5–8"], days: 3, start: "", end: "", where: "Upper Campus, then a family market at Basecamp", guides: "Ms. Aspen",
       challenges: ["VC-03.3", "VC-03.5"],
       about: "Three days to make something people will actually buy, price it and sell it. Day 1 is design and costing, day 2 is making and practicing the pitch, day 3 is the market itself, open to families.",
       home: "Help your child work out what each one costs to make (materials, plus their time if they want). Let them practice their 30-second pitch on you, and come to the market on day 3 if you can. Please don't make it for them: the money they earn is theirs, and so is the work.",
       links: [{ label: "Solving a unit price problem (Khan Academy)", url: "https://www.khanacademy.org/v/finding-unit-prices" }] },
-    { at: 15, title: "Snow Science", bands: ["5–8"], start: "09:00", end: "12:00", where: "Upper Campus slope (low angle)", guides: "Aspen",
+    { at: 15, title: "Snow Science", bands: ["5–8"], start: "09:00", end: "12:00", where: "Upper Campus slope (low angle)", guides: "Ms. Aspen",
       challenges: ["NL-29.3"],
       about: "On a low-angle slope well away from avalanche terrain, students dig a snow pit with a guide, find the layers and talk about what they tell us. This is an introduction, not avalanche training.",
       home: "Look at the Utah Avalanche Center forecast together one morning and talk about what the danger rating means. Send snow boots, snow pants and goggles if you have them." ,
       links: [{ label: "Utah Avalanche Center", url: "https://utahavalanchecenter.org/" }] }
   ];
-  // Summit Session takeaways the Field Guide shared with the family (at: school days from today).
+  // Coaching Session takeaways the Field Guide shared with the family (at: school days from today).
   var COACH = [
-    { sid: "ivy", by: "Fern", at: -3, actions: ["Hang my coat on my hook every morning", "Tell Fern one bird I saw at home"], checkIn: "Monday at morning circle", talked: ["Ivy is proud of her track card and wants to try birds next", "Finding her boots and coat on her own in the morning"] },
-    { sid: "juniper", by: "Willow", at: -2, actions: ["Practice the step Willow named before my retry", "Ask a friend who passed the tarp shelter how they did it"], checkIn: "Thursday before Labs", talked: ["Her latest not yet, and what she'll practice before the retry", "She wants to save blazes for a bird guide", "Feeling nervous before presenting, and the breathing trick that helped"] },
-    { sid: "juniper", by: "Willow", at: -7, actions: ["Pack my backpack the night before, every school night this week"], checkIn: "Friday at pickup", talked: ["Mornings feel rushed; she picked one habit to try", "Which Kindness Week act she's proudest of"] },
-    { sid: "rowan", by: "Aspen", at: -1, actions: ["Finish the costing sheet for my Market Day product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["Market Day: what he'll make and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
-    { sid: "rowan", by: "Aspen", at: -6, actions: ["Keep my phone in the kitchen by 9 pm for 5 nights"], checkIn: "Monday morning", talked: ["Late nights on the phone, and a plan he chose himself", "His trail camera project and what parts he needs"] },
-    { sid: "rowan", by: "Aspen", at: -11, actions: ["Pick one Epic to start before winter break"], checkIn: "Next Summit Session", talked: ["Which Epic fits his interests: he's leaning toward the business one"] }
+    { sid: "ivy", by: "Ms. Fern", at: -3, actions: ["Hang my coat on my hook every morning", "Tell Ms. Fern one bird I saw at home"], checkIn: "Monday at morning circle", talked: ["Ivy is proud of her track card and wants to try birds next", "Finding her boots and coat on her own in the morning"] },
+    { sid: "juniper", by: "Ms. Willow", at: -2, actions: ["Practice the step Ms. Willow named before my retry", "Ask a friend who passed the tarp shelter how they did it"], checkIn: "Thursday before Labs", talked: ["Her latest not yet, and what she'll practice before the retry", "She wants to save blazes for a bird guide", "Feeling nervous before presenting, and the breathing trick that helped"] },
+    { sid: "juniper", by: "Ms. Willow", at: -7, actions: ["Pack my backpack the night before, every school night this week"], checkIn: "Friday at pickup", talked: ["Mornings feel rushed; she picked one habit to try", "Which Kindness Week act she's proudest of"] },
+    { sid: "rowan", by: "Ms. Aspen", at: -1, actions: ["Finish the costing sheet for my Market Day product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["Market Day: what he'll make and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
+    { sid: "rowan", by: "Ms. Aspen", at: -6, actions: ["Keep my phone in the kitchen by 9 pm for 5 nights"], checkIn: "Monday morning", talked: ["Late nights on the phone, and a plan he chose himself", "His trail camera project and what parts he needs"] },
+    { sid: "rowan", by: "Ms. Aspen", at: -11, actions: ["Pick my next Epic before winter break"], checkIn: "Next Coaching Session", talked: ["Which Epic fits his interests: he's leaning toward the business one"] }
   ];
 
+  // Guides show as "Ms. <name>", so it's clear who is a guide.
+  window.WLPreviewGuide = function (email) {
+    var n = String(email || "").split("@")[0];
+    return n ? "Ms. " + n.charAt(0).toUpperCase() + n.slice(1) : "";
+  };
   window.WLPreview = {
     family: FAMILY, kids: KIDS, books: BOOKT, data: build,
     saveWorking: function (sid, list) { store("wlp-working-" + sid, JSON.stringify(list)); }
