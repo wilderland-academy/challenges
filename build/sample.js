@@ -1,9 +1,8 @@
 // Made-up data for the families' preview. Nothing here is a real student, family, guide or Lab.
-// One family (the Alders: Ivy in kindergarten, Juniper in 3rd grade, Rowan in 7th) plus Wren (6th) for the
-// student view's grades 5–6, made-up crews for the crew board, Labs, Summit Session takeaways, goals, books and
-// project ideas. Dates are worked out from today, so the preview always looks like the current school year.
+// One family (the Alders: Ivy in kindergarten, Juniper in 3rd grade, Rowan in 7th), with Labs, Summit Session
+// takeaways, goals, books and project ideas. Dates are worked out from today, so the preview always looks like the current school year.
 // Challenge ids come from the live challenge list (window.WL), so a retired challenge never shows up.
-// Used by preview.js (the student page's progress) and fakebase.js (the Parents pages), so both show the same family.
+// Used by fakebase.js, which answers the Parents pages' Firestore reads from it.
 (function () {
   "use strict";
   var FAMILY = "family@example.invalid";
@@ -11,11 +10,9 @@
   var KIDS = {
     ivy: { name: "Ivy Alder", band: "K–1", grade: "K", family: true, past: 0, now: ["NL", "FE", "SP", "EN"] },
     juniper: { name: "Juniper Alder", band: "2–4", grade: "3", family: true, past: 5, now: ["EN", "EN", "NL", "NL", "FE", "SP"] },
-    wren: { name: "Wren Hollis", band: "5–8", grade: "6", family: false, past: 13, now: ["NL", "NL", "SG", "EN", "FE", "AI"], epic: true },
     rowan: { name: "Rowan Alder", band: "5–8", grade: "7", family: true, past: 27, now: ["NL", "EN", "EN", "VC", "SP", "FE", "CG"], epic: true }
   };
-  var CREW = ["Maya L.", "Theo B.", "Ezra K.", "Hazel M.", "Owen D.", "Lila P.", "Sam W.", "Nora G.", "Jonah F.", "Ava C.", "Miles H.", "Quinn S.", "Elsie V.", "Arlo N.", "Cal O.", "Bea T.", "Finn R.", "Tess Y."];
-
+  
   // ---------- dates ----------
   function pad(n) { return ("0" + n).slice(-2); }
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -52,7 +49,7 @@
     var docs = {};   // Firestore-style path -> fields
     function put(path, o) { docs[path] = o; }
 
-    var boards = [], crewAt = 0;
+    var boards = [];
     Object.keys(KIDS).forEach(function (sid, ki) {
       var K = KIDS[sid], half = K.band === "5–8" ? (Number(K.grade) <= 6 ? "5–6" : "7–8") : null, mine = pool(K.band, half), used = {};
       function pick(k, n, epic) {
@@ -101,20 +98,6 @@
       put("lsShared/" + sid + "/sites/goals", { data: JSON.stringify({ "wl-goals": JSON.stringify({ list: goals(K, working, BY) }) }) });
       put("lsShared/" + sid + "/sites/books", { data: JSON.stringify({ "lantern-stacks": JSON.stringify(BOOKS[K.band]) }) });
       put("lsShared/" + sid + "/sites/projects", { data: JSON.stringify({ "atlas-sparks": JSON.stringify(SPARKS[K.band]) }) });
-    });
-
-    // Classmates for the crew board, in every band.
-    ["K–1", "2–4", "5–8"].forEach(function (b, bi) {
-      var pl = pool(b), recent = thisYear.length ? thisYear : lastYear;
-      for (var m = 0; m < 6 && pl.length; m++, crewAt++) {
-        var at = function (x) { return pl[(crewAt * 11 + x * 5) % pl.length]; };
-        var cr = [3, 7, 12, 18, 25, 34][(m + bi) % 6] + (b === "5–8" ? 8 : 0);
-        var pd = [0, 1, 2, 3].slice(0, 2 + (m % 3)).map(function (x) {
-          return { c: at(x).id, d: iso(recent[Math.max(0, recent.length - 1 - ((crewAt * 3 + x * 7) % Math.min(recent.length, 40)))]) };
-        });
-        var bd = { name: CREW[crewAt % CREW.length], band: b, credits: b === "K–1" ? pd.length : cr, working: [at(5).id, at(6).id].slice(0, 1 + (m % 2)), passed: pd, updated: Date.now() };
-        put("lsBoard/crew" + crewAt, bd); boards.push(Object.assign({ id: "crew" + crewAt }, bd));
-      }
     });
 
     LABS.forEach(function (l, i) {
@@ -209,7 +192,7 @@
   // Summit Session takeaways the Field Guide shared with the family (at: school days from today).
   var COACH = [
     { sid: "ivy", by: "Fern", at: -3, actions: ["Hang my coat on my hook every morning", "Tell Fern one bird I saw at home"], checkIn: "Monday at morning circle", talked: ["Ivy is proud of her track card and wants to try birds next", "Finding her boots and coat on her own in the morning"] },
-    { sid: "juniper", by: "Willow", at: -2, actions: ["Practice the step Willow named before my retry", "Ask Nora how she passed the tarp shelter"], checkIn: "Thursday before Labs", talked: ["Her latest not yet, and what she'll practice before the retry", "She wants to save blazes for a bird guide", "Feeling nervous before presenting, and the breathing trick that helped"] },
+    { sid: "juniper", by: "Willow", at: -2, actions: ["Practice the step Willow named before my retry", "Ask a friend who passed the tarp shelter how they did it"], checkIn: "Thursday before Labs", talked: ["Her latest not yet, and what she'll practice before the retry", "She wants to save blazes for a bird guide", "Feeling nervous before presenting, and the breathing trick that helped"] },
     { sid: "juniper", by: "Willow", at: -7, actions: ["Pack my backpack the night before, every school night this week"], checkIn: "Friday at pickup", talked: ["Mornings feel rushed; she picked one habit to try", "Which Kindness Week act she's proudest of"] },
     { sid: "rowan", by: "Aspen", at: -1, actions: ["Finish the costing sheet for my Market Day product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["Market Day: what he'll make and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
     { sid: "rowan", by: "Aspen", at: -6, actions: ["Keep my phone in the kitchen by 9 pm for 5 nights"], checkIn: "Monday morning", talked: ["Late nights on the phone, and a plan he chose himself", "His trail camera project and what parts he needs"] },
