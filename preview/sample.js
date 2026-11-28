@@ -19,18 +19,24 @@
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   var today = new Date(); today.setHours(12, 0, 0, 0);
   var Y = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;   // this school year starts in August of Y
-  // Weekends, winter break, summer, and Wednesday to Friday of Thanksgiving week.
-  function thanksgiving(y) { var d = new Date(y, 10, 1, 12); while (d.getDay() !== 4) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 21); return d; }
+  // The school calendar the made-up data follows (Wilderland's real calendar may differ): school starts the Monday on
+  // or after Aug 20 and ends the Friday before Memorial Day, with Labor Day, Wednesday to Friday of Thanksgiving week,
+  // and winter break (Dec 21 to Jan 1) off.
+  function nth(y, m, dow, n) { var d = new Date(y, m, 1, 12); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 7 * (n - 1)); return d; }
+  function firstDay(sy) { var d = new Date(sy, 7, 20, 12); while (d.getDay() !== 1) d.setDate(d.getDate() + 1); return d; }
+  function lastDay(sy) { var d = new Date(sy + 1, 4, 31, 12); while (d.getDay() !== 1) d.setDate(d.getDate() - 1); d.setDate(d.getDate() - 3); return d; }
   function isBreak(d) {
-    var m = d.getMonth(), x = d.getDate(), t = thanksgiving(d.getFullYear()).getDate();
-    return (m === 11 && x >= 21) || (m === 0 && x <= 2) || (m >= 5 && m <= 7 && !(m === 7 && x >= 25)) || (m === 10 && x >= t - 1 && x <= t + 1);
+    var sy = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1, m = d.getMonth(), x = d.getDate();
+    if (d < firstDay(sy) || d > lastDay(sy)) return true;
+    var t = nth(d.getFullYear(), 10, 4, 4).getDate(), labor = nth(d.getFullYear(), 8, 1, 1).getDate();
+    return (m === 11 && x >= 21) || (m === 0 && x <= 1) || (m === 10 && x >= t - 1 && x <= t + 1) || (m === 8 && x === labor);
   }
   function schoolDay(d) { return d.getDay() > 0 && d.getDay() < 6 && !isBreak(d); }
   function schoolDays(from, to) { var out = [], d = new Date(from); while (d <= to) { if (schoolDay(d)) out.push(new Date(d)); d.setDate(d.getDate() + 1); } return out; }
   // n school days from today (negative for the past).
   function shift(n) { var d = new Date(today), s = n < 0 ? -1 : 1, k = Math.abs(n); while (k > 0) { d.setDate(d.getDate() + s); if (schoolDay(d)) k--; } return d; }
   var yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-  var lastYear = schoolDays(new Date(Y - 1, 8, 1, 12), new Date(Y, 4, 25, 12));
+  var lastYear = schoolDays(firstDay(Y - 1), lastDay(Y - 1));
   var thisYear = schoolDays(new Date(Y, 8, 2, 12), yesterday);
   var friday = (function () { var d = new Date(today); while (d.getDay() !== 5) d.setDate(d.getDate() + 1); return d; })();
   var monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 12);
@@ -101,10 +107,31 @@
       put("lsShared/" + sid + "/sites/projects", { data: JSON.stringify({ "atlas-sparks": JSON.stringify(SPARKS[K.band]) }) });
     });
 
-    LABS.forEach(function (l, i) {
-      var start = shift(l.at), end = l.days > 1 ? shift(l.at + l.days - 1) : null;
-      put("labs/lab" + (i + 1), { title: l.title, date: iso(start), endDate: end ? iso(end) : "", start: l.start, end: l.end, bands: l.bands, where: l.where, guides: l.guides,
-        about: l.about, home: l.home, links: l.links || [], files: [], challenges: (l.challenges || []).filter(function (c) { return BY[c]; }), created: Date.now() });
+    // Labs: every school day, every band has one. Each band's year is a run of multi-week Labs (4 to 8 weeks) with
+    // a short one (1 to 3 days) between them. The last Lab of each term stretches to fill the term, so nothing runs
+    // over winter break.
+    var labN = 0;
+    function links(parts) {
+      return (parts || []).map(function (q) { var r = W.res.filter(function (x) { return x[2].indexOf(q) >= 0; })[0]; return r ? { label: r[0], url: r[2] } : null; }).filter(Boolean);
+    }
+    function chs(band, comps) {
+      var out = [];
+      comps.forEach(function (k) { var c = W.ch.filter(function (x) { return x.b === band && x.c === k; })[0]; if (c) out.push(c.id); });
+      return out;
+    }
+    var terms = [schoolDays(firstDay(Y), new Date(Y, 11, 20, 12)), schoolDays(new Date(Y + 1, 0, 1, 12), lastDay(Y))];
+    Object.keys(PLAN).forEach(function (band) {
+      PLAN[band].forEach(function (term, ti) {
+        var days = terms[ti], at = 0;
+        term.forEach(function (l, li) {
+          var n = li === term.length - 1 ? days.length - at : l.weeks ? l.weeks * 5 : l.days;
+          if (n <= 0 || at >= days.length) return;
+          var first = days[at], last = days[Math.min(days.length, at + n) - 1]; at += n;
+          put("labs/lab" + (++labN), { title: l.title, date: iso(first), endDate: last > first ? iso(last) : "", start: "13:00", end: "15:00", bands: [band],
+            where: l.where || WHERE[band], guides: GUIDE_NAMES[band], about: l.about, home: l.home, links: links(l.links), files: [],
+            challenges: chs(band, l.comps || []), created: Date.now() });
+        });
+      });
     });
 
     COACH.forEach(function (c, i) {
@@ -148,54 +175,121 @@
     "5–8": [{ t: "Solar-powered trail camera for the creek" }, { t: "Map the Valley's best sledding hills" }, { t: "Start a bike repair stand at Basecamp" }]
   };
 
-  // ---------- Labs (at: school days from today; negative is past) ----------
-  var R = "https://www.rei.com/learn/expert-advice/";
-  var LABS = [
-    { at: -14, title: "Tracks and Signs Walk", bands: ["K–1", "2–4"], start: "09:30", end: "11:30", where: "Lower Campus creek trail", guides: "Ms. Fern and Ms. Willow",
-      challenges: ["NL-04.3", "NL-04.1"],
-      about: "A slow walk along the creek looking for tracks, scat, chewed sticks and other signs. Each child keeps a track card, and the older students coach the younger ones on what made each print.",
-      home: "On your next walk, play \"who was here?\" Ask your child to find one track or sign and guess what made it, then check together. Mud and fresh snow work best." },
-    { at: -6, title: "Kindness Week", bands: ["2–4"], days: 5, start: "", end: "", where: "Upper and Lower Campus", guides: "Ms. Willow",
-      challenges: ["FE-05.2"],
-      about: "A week of small kind acts, some done in secret. Students log each one, and at Friday's closing circle the crew guesses who did what.",
-      home: "Ask at dinner: \"What's one kind thing you did today that nobody asked you to do?\" If you notice a kind act at home, write it down with the date. A parent's note counts as evidence for this challenge." },
-    { at: 2, title: "Bird Feeder Lab", bands: ["K–1"], start: "09:00", end: "11:00", where: "Lower Campus meadow", guides: "Ms. Fern",
-      challenges: ["NL-03.1"],
-      about: "We'll make pinecone feeders, hang them by the creek and learn to name the birds that come: chickadees, magpies, juncos and more. Each child practices naming five birds by sight.",
-      home: "If you can, hang a feeder where your child can see it from a window and spend five minutes a day noticing who visits. The free Merlin app can help put names to birds. Send a photo of your feeder to share at circle.",
-      links: [{ label: "Merlin Bird ID app (Cornell Lab)", url: "https://merlin.allaboutbirds.org/" }, { label: "Counting birds at your feeder (Project FeederWatch)", url: "https://feederwatch.org/about/how-to-participate/" }] },
-    { at: 4, title: "Fire Lab: build, tend, put out", bands: ["5–8"], start: "13:00", end: "15:00", where: "Upper Campus fire circle", guides: "Ms. Aspen",
-      challenges: ["NL-24.3", "NL-24.4"],
-      about: "Students gather tinder, kindling and fuel, build a fire with one match, keep it going, then put it out cold: drown, stir, feel. Everyone passes the fire safety Gate with a guide before lighting anything.",
-      home: "Please don't practice lighting fires at home unless an adult is right there. You can help by asking your child to explain the three things a fire needs and how they'd put one out. Send warm layers and gloves; we'll be outside all afternoon.",
-      links: [{ label: "How to build a campfire (REI)", url: R + "campfire-basics.html" }, { label: "How to put out a campfire: drown, stir, feel (Smokey Bear)", url: "https://smokeybear.com/campfire-safety" }] },
-    { at: 7, title: "Snow Shelter Build", bands: ["2–4", "5–8"], days: 2, start: "09:00", end: "12:00", where: "Upper Campus woods", guides: "Ms. Willow and Ms. Aspen",
-      challenges: ["NL-23.1", "NL-23.2"],
-      about: "Two mornings in the snow. Grades 2–4 set up tarp shelters that stay dry underneath; grades 5–8 build debris shelters and test them for 30 minutes. Mixed crews, with older students as builders and younger ones as checkers.",
-      home: "Dress in layers both days: a base layer, a warm middle layer and a waterproof shell, plus a spare pair of gloves and socks in a bag. A great practice at home is letting your child dress for the weather on their own and checking each other's layers.",
-      links: [{ label: "Layering basics (REI)", url: R + "layering-basics.html" }] },
-    { at: 9, title: "Campfire Stories", bands: ["K–1"], start: "13:30", end: "14:30", where: "Lower Campus story circle", guides: "Ms. Fern",
-      challenges: ["SP-03.5"],
-      about: "Each child retells a folk tale like The Three Billy Goats Gruff to the crew, with a beginning, a middle and an end, a loud voice and a face that shows the feeling.",
-      home: "Read one folk tale together a few times this week, then ask your child to tell it back to you without the book. Pretend you're the audience at a campfire: lean in, react and clap at the end.",
-      links: [{ label: "How to tell a campfire story (Missouri Dept. of Conservation, Xplor)", url: "https://mdc.mo.gov/magazines/xplor/2019-09/how" }] },
-    { at: 12, title: "Market Day", bands: ["5–8"], days: 3, start: "", end: "", where: "Upper Campus, then a family market at Basecamp", guides: "Ms. Aspen",
-      challenges: ["VC-03.3", "VC-03.5"],
-      about: "Three days to make something people will actually buy, price it and sell it. Day 1 is design and costing, day 2 is making and practicing the pitch, day 3 is the market itself, open to families.",
-      home: "Help your child work out what each one costs to make (materials, plus their time if they want). Let them practice their 30-second pitch on you, and come to the market on day 3 if you can. Please don't make it for them: the money they earn is theirs, and so is the work.",
-      links: [{ label: "Solving a unit price problem (Khan Academy)", url: "https://www.khanacademy.org/v/finding-unit-prices" }] },
-    { at: 15, title: "Snow Science", bands: ["5–8"], start: "09:00", end: "12:00", where: "Upper Campus slope (low angle)", guides: "Ms. Aspen",
-      challenges: ["NL-29.3"],
-      about: "On a low-angle slope well away from avalanche terrain, students dig a snow pit with a guide, find the layers and talk about what they tell us. This is an introduction, not avalanche training.",
-      home: "Look at the Utah Avalanche Center forecast together one morning and talk about what the danger rating means. Send snow boots, snow pants and goggles if you have them." ,
-      links: [{ label: "Utah Avalanche Center", url: "https://utahavalanchecenter.org/" }] }
-  ];
+  // ---------- Labs: each band's year (term 1 is fall, term 2 is after winter break) ----------
+  // weeks: a multi-week Lab (5 school days a week); days: a short Lab. The last Lab in a term fills it.
+  // comps: Skill Map abilities; the Lab lists the band's first challenge in each. links: parts of "Where to learn"
+  // addresses from /challenges/data.js, so every link is one the challenge list already checked.
+  var WHERE = { "K–1": "Lower Campus", "2–4": "Lower Campus", "5–8": "Upper Campus" };
+  var GUIDE_NAMES = { "K–1": "Ms. Fern", "2–4": "Ms. Willow", "5–8": "Ms. Aspen" };
+  var PLAN = {
+    "K–1": [[
+      { weeks: 8, title: "Five-Mile Ride", comps: ["EN-05", "EN-03", "CG-04", "SG-06"], where: "Lower Campus loop, then the valley path",
+        about: "By the end, every child rides 5 miles on their own power, including children who start without riding. Non-riders begin with the pedals off, balance-bike style; everyone else rides loops that get a little longer each week. Children check their own tires and helmets before every ride. Families ride the last mile with the crew to a finish-line breakfast.",
+        home: "Ride together on weekends if you can, even 10 minutes on a quiet street. Let your child check their own helmet fit (two fingers above the eyebrows, straps snug) and tire pressure with you. Please send their bike and helmet on Mondays; we keep a few loaners.",
+        links: ["teach-child-to-ride-a-bike", "woom.com/en_US/bike-handling"] },
+      { days: 2, title: "Tracks and Signs Walk", comps: ["NL-04"], where: "Lower Campus creek trail",
+        about: "A slow walk along the creek looking for tracks, scat, chewed sticks and other signs. Each child keeps a track card and matches prints to the animals that made them.",
+        home: "On your next walk, play \"who was here?\" Ask your child to find one track or sign and guess what made it. Mud and fresh snow work best.",
+        links: ["extension.usu.edu/swaner/naturalist-news/winter-wildlife"] },
+      { title: "Treehouse Builders", comps: ["NL-25", "AI-06", "FE-11", "CG-10"], where: "Lower Campus, by the gate",
+        about: "The crew rebuilds the old treehouse into a safe, low platform fort, with each child driving real screws with a real drill. Tool skills come one at a time on practice boards, with one adult for every two children at the tool station. Children vote on the design, name it, and each owns one part. A builder inspects it before anyone plays on it, and families come to a ribbon cutting.",
+        home: "Let your child help with a real fix at home: holding the level, handing you the right screw, or driving one with you. Talk about why we wear safety glasses. Please send old clothes that can get paint and sawdust on them.",
+        links: ["makezine.com/article/workshop/woodworking/skill-set-teaching-k"] }
+    ], [
+      { weeks: 6, title: "The 1,000-Piece Build", comps: ["SG-14", "SG-20", "CG-04", "AI-05"], where: "Lower Campus, indoors",
+        about: "Each child finishes a 1,000-piece set alone from the instruction book, or a 2,000-piece set with a partner. They warm up with 100- and 300-piece builds, learn to sort and check each page, and keep a build log. No adult places a brick. Families come to a gallery where each builder explains the hardest step.",
+        home: "Ask your child to show you their build log and tell you about a mistake they found and fixed. At home, any long project they finish by themselves (a puzzle, a big drawing) builds the same muscles." },
+      { days: 1, title: "Winter Bird Count", comps: ["NL-03"], where: "Lower Campus meadow",
+        about: "We hang pinecone feeders and count every bird that visits in an hour: chickadees, magpies, juncos and more. Each child practices naming five birds by sight.",
+        home: "If you can, hang a feeder where your child can see it from a window. The free Merlin app helps put names to birds.",
+        links: ["merlin.allaboutbirds.org", "feederwatch.org/about/how-to-participate"] },
+      { weeks: 7, title: "Story Acting Theater", comps: ["SP-03", "SP-02", "FE-11", "SG-01"], where: "Lower Campus story circle",
+        about: "Children learn folk tales well enough to tell them without a book, then act them out with the crew. Each child tells one story to the crew with a beginning, a middle and an end, then the crew performs three favorites for families.",
+        home: "Read one folk tale together a few times this week, then ask your child to tell it back to you without the book. Be a great audience: lean in, react, and clap at the end.",
+        links: ["storyarts.org/classroom/retelling/learntheplot", "edutopia.org/article/implementing-story-acting"] },
+      { days: 2, title: "Kindness Days", comps: ["FE-05", "FE-06"], where: "Lower Campus",
+        about: "Two days of small kind acts, some in secret, and specific shout-outs at closing circle: a classmate's name and exactly what they did.",
+        home: "At dinner, ask: \"What's one kind thing you did today that nobody asked you to do?\" and \"Who was kind to you?\"" },
+      { title: "Seed to Salad", comps: ["NL-17", "EN-07", "NL-14", "VC-08"], where: "Lower Campus garden",
+        about: "Children start fast greens and radishes indoors and in cold frames, move them to the garden beds once nights stay above freezing, water and weed on a schedule, and harvest a salad they serve to families in the last week of school.",
+        home: "Plant a few seeds at home in a cup on a sunny windowsill and let your child be in charge of watering. Ask them to tell you what a seed needs to grow.",
+        links: ["kidsgardening.org/resources/lesson-plans-germination", "kidsgardening.org/resources/everyone-grows-planting-seedlings"] }
+    ]],
+    "2–4": [[
+      { weeks: 8, title: "Summit Day", comps: ["NL-27", "EN-03", "NL-22", "CG-06"], where: "Lower Campus, then valley trails",
+        about: "Every child hikes a real mountain trail to a summit or ridge, about 6 miles round trip, carrying their own pack and the Ten Essentials. Weekly training hikes grow in distance and climb, and map lessons start on campus. On summit day each child navigates one leg, and the crew sets and keeps its turnaround time.",
+        home: "Go for a family hike on a weekend and let your child carry their own pack with water and a snack. Practice packing the Ten Essentials together. Good shoes and a rain layer every Lab day, please.",
+        links: ["rei.com/learn/expert-advice/ten-essentials", "rei.com/learn/expert-advice/kids-hiking"] },
+      { days: 2, title: "Bike Fix-It Days", comps: ["AI-11", "EN-05"], where: "Lower Campus",
+        about: "Students learn to take a wheel off, find a leak, patch a tube and put it all back together, then ride a skills course with cones.",
+        home: "Next time a tire is flat, let your child lead the fix while you hand them tools.",
+        links: ["parktool.com/en-us/blog/repair-help/inner-tube-repair", "parktool.com/en-us/blog/repair-help/tire-and-tube"] },
+      { title: "Pop-Up Restaurant", comps: ["EN-08", "VC-03", "VC-04", "FE-10"], where: "Lower Campus kitchen",
+        about: "The crew plans, cooks and serves a three-course dinner to 40 paying guests the week before winter break. Students design the menu, price it from real grocery costs, take reservations and run every station except the oven. Every dish is tested twice before service, and the books have to balance to the dollar.",
+        home: "Let your child cook one family meal a week with you, start to finish: shopping list, prep, cooking and cleanup. Talk about what each ingredient cost. Buy a ticket to the dinner if you can.",
+        links: ["kidshealth.org/en/parents/kids-cook", "thespeckledpalate.com/how-to-create-a-cooking-timeline"] }
+    ], [
+      { weeks: 6, title: "Stage Night", comps: ["SP-08", "SP-02", "SP-09", "FE-11"], where: "Lower Campus, then the stage",
+        about: "The crew writes, rehearses and performs an original 20-minute show for an audience of 100. Daily voice and stage drills, scenes rehearsed in small groups, and a visit from a local theater coach. Students run tickets, programs and an intermission bake sale.",
+        home: "Be your child's practice audience. Ask them to perform their part for you twice this week, and tell them one thing that worked.",
+        links: ["themoth.org/tell-your-story/storytelling-tips", "gvsu.edu/speechlab/attention-getters"] },
+      { days: 1, title: "Tracks in the Snow", comps: ["NL-04"], where: "Lower Campus woods",
+        about: "A winter morning following tracks through fresh snow and working out who went where, and why.",
+        home: "After the next snowfall, look for tracks in your yard or on a walk and guess together who made them.",
+        links: ["wildaboututah.org/tracking-wildlife-in-winter"] },
+      { weeks: 7, title: "Junior Naturalists' Field Guide", comps: ["NL-01", "NL-03", "SP-12", "NL-15"], where: "Lower Campus and the creek",
+        about: "Students learn our plants and birds well enough to write and illustrate a real field guide to the campus, tested by younger students. Each child writes three pages and checks every fact against two sources.",
+        home: "Use a free app like Seek or Merlin on a walk together and let your child be the expert who names what you find.",
+        links: ["inaturalist.org/pages/seek_app", "merlin.allaboutbirds.org"] },
+      { days: 2, title: "Kindness Days", comps: ["FE-05", "FE-06"], where: "Lower Campus",
+        about: "Two days of kind acts, some done in secret. Students log each one, and at closing circle the crew guesses who did what.",
+        home: "If you notice a kind act at home, write it down with the date. A parent's note counts as evidence for this challenge." },
+      { title: "Build the Campus Greenhouse", comps: ["AI-06", "NL-17", "NL-25", "FE-11"], where: "Lower Campus garden",
+        about: "The crew builds a real greenhouse with power tools, then grows a crop they harvest and serve. Tool cards come first, joints are practiced on scrap, and a builder volunteer works beside them. Families get a garden-to-table snack from the first harvest.",
+        home: "Let your child help with a real project at home that uses tools. Ask them to teach you the tool safety rule they learned.",
+        links: ["makezine.com/article/workshop/woodworking/skill-set-teaching-k", "kidsgardening.org/resources/everyone-grows-planting-seedlings"] }
+    ]],
+    "5–8": [[
+      { weeks: 8, title: "Backcountry Overnight", comps: ["NL-27", "NL-23", "NL-13", "FE-19"], where: "Upper Campus, then the backcountry",
+        about: "Students plan and complete a two-night backpacking trip in October, carrying everything, cooking every meal and leaving no trace. Weekly skills sessions cover stoves, shelter, navigation and water, with two training hikes under full packs. Wilderness-first-aid adults come on the trip.",
+        home: "Help your child gather their gear from the packing list, and let them pack it themselves. A trip report night with maps and photos follows; please come.",
+        links: ["rei.com/learn/expert-advice/backpacking-checklist", "nps.gov/articles/000/idkt_lnt"] },
+      { days: 2, title: "Fire Lab: build, tend, put out", comps: ["NL-24"], where: "Upper Campus fire circle",
+        about: "Students gather tinder, kindling and fuel, light a fire with one match, keep it going, then put it out cold: drown, stir, feel. Everyone passes the fire safety Gate with a guide before lighting anything.",
+        home: "Please don't practice lighting fires at home unless an adult is right there. Ask your child to explain the three things a fire needs and how they'd put one out.",
+        links: ["rei.com/learn/expert-advice/campfire-basics", "smokeybear.com/campfire-safety"] },
+      { title: "The $1,000 Business", comps: ["VC-03", "VC-01", "SP-10", "VC-04"], where: "Upper Campus, then a family market at Basecamp",
+        about: "Teams start real businesses, sell to real customers at a public market in December, and together aim to earn $1,000. Local business owners visit each week, and each team takes a small startup loan with written terms it must repay.",
+        home: "Help your child work out what each product costs to make, and let them practice their 30-second pitch on you. Please don't make it for them: the profit is theirs, and so is the work.",
+        links: ["khanacademy.org/v/finding-unit-prices"] }
+    ], [
+      { weeks: 6, title: "Valley Builders", comps: ["VC-02", "SP-12", "AI-06", "FE-11"], where: "Upper Campus",
+        about: "Five student studios launch one public website, a kid-made guide to Ogden Valley, tested by real users and pitched to people who help run the valley. Every day is planned: a spark, a lesson, a field day, a user test or an expert visit. An adult assembles and publishes what students design.",
+        home: "Ask your child which part of the valley their studio is covering, and offer to be a test user. Launch night is for families and valley guests." },
+      { days: 1, title: "First Aid Day", comps: ["EN-14"], where: "Upper Campus",
+        about: "A full day of scenarios: cuts, blisters, sprains and slings, and calling for help with a clear report.",
+        home: "Put together a small first aid kit with your child for the car or their pack, and let them explain what each item is for.",
+        links: ["kidshealth.org/en/parents/cuts-sheet", "sja.org.uk/first-aid-advice/arm-sling"] },
+      { weeks: 7, title: "Big Buddies: Teach a Skill", comps: ["FE-20", "SP-04", "SP-01", "AI-08"], where: "Upper and Lower Campus",
+        about: "Each student learns a skill well enough to teach it, then coaches a K–1 or 2–4 buddy until the buddy can do it. They plan lessons, adapt when it isn't working, and the pass is the buddy's success, not theirs.",
+        home: "Ask your child to teach you the skill they're teaching their buddy. Notice whether they explain, show, then let you try.",
+        links: ["onscouting.org/2017/05/05/living-on-the-edge", "mentoring.org/resource/becoming-a-better-mentor"] },
+      { days: 2, title: "Repair Café", comps: ["AI-11"], where: "Upper Campus",
+        about: "Families bring broken things (zippers, bike tires, tent poles, toys) and students diagnose and fix what they can, with guides beside them.",
+        home: "Bring one broken thing from home for your child to try to fix.",
+        links: ["ifixit.com/Guide/Repairing+Zipper+Slider", "rei.com/learn/expert-advice/how-to-fix-a-tent-pole"] },
+      { title: "Build a Boat, Cross the Reservoir", comps: ["AI-06", "EN-06", "FE-11", "CG-04"], where: "Upper Campus shop, then Pineview Reservoir",
+        about: "Teams of three or four build working small boats with a boatbuilder mentor, using jigs and templates, then paddle them across the reservoir on launch day with families on shore. Water competency and capsize drills come first, life jackets are always on, and a safety boat and lifeguard are on the water.",
+        home: "If you can, get your child in the water before launch day and practice floating and swimming in a life jacket. Please send a change of clothes on water days.",
+        links: ["redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/water-safety"] }
+    ]]
+  };
   // Coaching Session takeaways the Field Guide shared with the family (at: school days from today).
   var COACH = [
     { sid: "ivy", by: "Ms. Fern", at: -3, actions: ["Hang my coat on my hook every morning", "Tell Ms. Fern one bird I saw at home"], checkIn: "Monday at morning circle", talked: ["Ivy is proud of her track card and wants to try birds next", "Finding her boots and coat on her own in the morning"] },
     { sid: "juniper", by: "Ms. Willow", at: -2, actions: ["Practice the step Ms. Willow named before my retry", "Ask a friend who passed the tarp shelter how they did it"], checkIn: "Thursday before Labs", talked: ["Her latest not yet, and what she'll practice before the retry", "She wants to save blazes for a bird guide", "Feeling nervous before presenting, and the breathing trick that helped"] },
     { sid: "juniper", by: "Ms. Willow", at: -7, actions: ["Pack my backpack the night before, every school night this week"], checkIn: "Friday at pickup", talked: ["Mornings feel rushed; she picked one habit to try", "Which Kindness Week act she's proudest of"] },
-    { sid: "rowan", by: "Ms. Aspen", at: -1, actions: ["Finish the costing sheet for my Market Day product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["Market Day: what he'll make and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
+    { sid: "rowan", by: "Ms. Aspen", at: -1, actions: ["Finish the costing sheet for our team's product by Wednesday", "Make a sign with my prices"], checkIn: "Wednesday after lunch", talked: ["His team's business: what they'll sell and who will buy it", "Math Academy is going well; he wants to reach pre-algebra by spring", "Getting enough sleep before early Labs"] },
     { sid: "rowan", by: "Ms. Aspen", at: -6, actions: ["Keep my phone in the kitchen by 9 pm for 5 nights"], checkIn: "Monday morning", talked: ["Late nights on the phone, and a plan he chose himself", "His trail camera project and what parts he needs"] },
     { sid: "rowan", by: "Ms. Aspen", at: -11, actions: ["Pick my next Epic before winter break"], checkIn: "Next Coaching Session", talked: ["Which Epic fits his interests: he's leaning toward the business one"] }
   ];
