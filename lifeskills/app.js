@@ -1442,7 +1442,7 @@ addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
 
 // Tell the shared top bar (/wlnav.js) who this is, for the site switcher (staff, parents) and to keep students on the
 // Students site. Same "wl-role" event and device memory as /auth.js, which these tracker pages don't load.
-const TEAM = ["redacted@example.invalid", "redacted@example.invalid", "redacted@example.invalid"];
+const TEAM = ["redacted@example.invalid", "redacted@example.invalid", "redacted@example.invalid", "redacted@example.invalid", "redacted@example.invalid"];
 function tellRole() {
   let d = null;
   if (S.user && !S.test && TEAM.includes(S.email) && S.role !== "unverified") d = { role: "staff", band: myBand() };
